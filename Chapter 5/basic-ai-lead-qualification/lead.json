@@ -1,0 +1,6 @@
+{
+  "customer": "John Smitherson",
+  "email": "john.smitherson@example.com",
+  "company_name": "Limited Software Company",
+  "message": "Hello, we are a small company that produces software. Currently we consist of just 3 people. But we have a lot of incoming request. And we would like to automate running automated tests before deploying code."
+}
