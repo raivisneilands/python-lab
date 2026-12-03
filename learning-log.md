@@ -500,3 +500,9 @@ If validation fails, then it returns false. And the `main.py` handles whether th
 In this stage we only prepare the lead. I prepared it by taking only relevant fields from the lead and sending that.
 I decided to achieve this with a function which will get called when I send the lead to AI. Before sending it it calls `prep_lead(lead)` which takes the lead and strips unneccessary fields and keeps only relevant ones - company name, and message.
 I needed to open the lead one more time, only now in the `ai.py` where the lead gets prepared and will be sent to the AI. At first I sent the opened lead file from the `main.py`, but to keep it cleaner, I decided to do this in the `ai.py`. 
+
+#### Third stage:
+In this stage I actually send the lead to the LLM. To achieve this I will create a new API key so I can track the usage from this project. And I will store this key in the `.env` file.
+I successfully have made the connection to the OpenAI and received a successful response. Theoretically I could use `pydantic` to define the structured output, but I think for this project it is enough to define it in the system prompt.
+Also I could not send the prepared lead straight to the AI, as it expected a string or array. So before sending it I converted it to string and it seems to be working fine for now.
+I noticed one unopened bracket at the end of response, but I will handle that in the next stage for the project.
