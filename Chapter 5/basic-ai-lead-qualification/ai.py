@@ -3,6 +3,7 @@ import openai
 from openai import OpenAI
 import os
 import dotenv
+import lead_validator
 
 dotenv.load_dotenv()
 
@@ -86,6 +87,20 @@ def send_lead(lead):
             instructions=system_prompt,
             input=prepared_lead
         )
+        res_validated = lead_validator.validate_ai_response(response.output_text)
+        
+        if (not res_validated):
+            response = client.responses.create(
+                model="gpt-4o-mini",
+                instructions=system_prompt + '\nValidation failed. Try again following all defined rules.',
+                input=prepared_lead
+            )
+
+        res_validated = lead_validator.validate_ai_response(response.output_text)
+        if (not res_validated):
+            print('Failed to validate the AI response.')
+            return
+
     except openai.APIConnectionError as e:
         print(f'Failed to connect to OpenAI:\n{e}')
         return

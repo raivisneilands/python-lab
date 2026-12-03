@@ -511,3 +511,14 @@ I noticed one unopened bracket at the end of response, but I will handle that in
 I did not yet handle the validation of response, because in this stage I just handle the errors. I want to focus mainly on three type of errors - connection, authentication, and rate limits. I think these are a good enough for the scope of this project.
 To catch these I simply use try...except blocks.
 At first I catch `openai.APIConnectionError`, and then `openai.RateLimitError` and for all other errors I use a base class from which all other errors inherit - `openai.APIError`. This way I think that all of the errors will be caught if occured.
+
+#### Fifth stage:
+And in this stage I handle the validation of the response. And for this I probably will use a new function. And this function will be located in the `lead_validator.py` file.
+Basic validation rules I will implement:
+    - Check if response format is JSON.
+    - Check if no fields are missing.
+    - Check if all fields have valid values. (not empty, correct types.)
+    - Check if recommended service is in the defined services.
+    - If validation fails, send back to AI and ask to resolve issues.
+For sending the repeated request in case of validation failure I simply check if the validation was successful, because I return true or false. In case of false I send one more time and if the validation fails again, then I don't send it again, but exit the program.
+I am quite confident, that there is a better way to do validation, but I couldn't think of it. And since this works, then I don't see the need to change it.
