@@ -112,4 +112,4 @@ def send_lead(lead):
         print(f'Error has occured:\n{e}')
         return
 
-    print(response.output_text)
+    return json.loads(response.output_text)

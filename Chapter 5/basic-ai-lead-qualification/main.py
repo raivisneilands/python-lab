@@ -15,7 +15,30 @@ def main():
         print('Failed to validate lead. Exiting.')
         return
 
-    ai.send_lead(lead)
+    response = ai.send_lead(lead)
+
+    summary = response['lead_summary']
+    problem = response['identified_problem']
+    service = response['recommended_service']
+    qualification = response['qualification']
+    reason = response['reason']
+    next_steps = response['suggested_next_steps']
+
+    print('AI has successfully processed the lead and here are the results.')
+
+    result = f"""
+Summary of the lead: {summary}
+Identified problem: {problem}
+Suggested service: {service}
+Qualification: {qualification}
+Reason for the qualification: {reason}
+    """
+
+    print(result)
+    
+    print('Suggested actions')
+    for index, step in enumerate(next_steps, start = 1):
+        print(f'{index} - {step}')
     
 if __name__ == '__main__':
     main()

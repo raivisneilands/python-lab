@@ -522,3 +522,12 @@ Basic validation rules I will implement:
     - If validation fails, send back to AI and ask to resolve issues.
 For sending the repeated request in case of validation failure I simply check if the validation was successful, because I return true or false. In case of false I send one more time and if the validation fails again, then I don't send it again, but exit the program.
 I am quite confident, that there is a better way to do validation, but I couldn't think of it. And since this works, then I don't see the need to change it.
+
+#### Sixth stage:
+In this final stage of the project I simply format the AI response in better, human-readable format and print it out to the user. 
+To achieve this I had to return the AI response instead of just printing it. Then I assigned each field to a variable and printed out these variables for user to read and understand more easily.
+
+#### Conclusion:
+I believe that this was a very good project to introduce how LLM gets integrated into python code. I learned how exactly to do that. And I have to say, that I found it simpler than I thought it would be.
+The next project will be more advanced, introduce more topics like fallback models, timeouts, retries, etc. And it also will have much more complicated python code as well which will help me solidify my python skills. I am thinking that I will use n8n in that project as well.
+The next project will be similarly started as this one - with a README.md inside that project with user story, my suggested workflow, tools, schemas & specifications. 
