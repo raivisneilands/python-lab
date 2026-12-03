@@ -1,5 +1,6 @@
 import sys
 import lead_validator
+import ai
 
 def main():
     if (not sys.argv[1]):
@@ -14,5 +15,7 @@ def main():
         print('Failed to validate lead. Exiting.')
         return
 
+    ai.send_lead(lead)
+    
 if __name__ == '__main__':
     main()

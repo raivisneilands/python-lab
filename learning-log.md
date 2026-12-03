@@ -491,3 +491,12 @@ And also I learned about function/tool calling. This concept was a bit more comp
 ### Project 1: Basic AI Lead Qualification system.
 
 To start gaining experience on how it is to work with actual customers, I decided to simulate this experience. I asked ChatGPT to act as a customer which has come to me as a Automation Developer, to build an automation for him. It has generated a story for this project, and then I have to make requirements from this story and plan the project. I think this is a good way to gain experience working with customers without actually working with people, for now. Hope is that some day I will have actual clients. And I probably will store this request in a separate file, or maybe in the project `README.md` file, which I should probably start using.
+
+#### First stage:
+Create a simple program which receives JSON lead. And then validates it. Validation file checks whether all required fields are in the file. Also checks if all fields have non-empty string value.
+If validation fails, then it returns false. And the `main.py` handles whether the validation was successful by simply exiting if validation returns `False`.
+
+#### Second stage:
+In this stage we only prepare the lead. I prepared it by taking only relevant fields from the lead and sending that.
+I decided to achieve this with a function which will get called when I send the lead to AI. Before sending it it calls `prep_lead(lead)` which takes the lead and strips unneccessary fields and keeps only relevant ones - company name, and message.
+I needed to open the lead one more time, only now in the `ai.py` where the lead gets prepared and will be sent to the AI. At first I sent the opened lead file from the `main.py`, but to keep it cleaner, I decided to do this in the `ai.py`. 
