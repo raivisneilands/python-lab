@@ -1,4 +1,5 @@
 import json
+import openai
 from openai import OpenAI
 import os
 import dotenv
@@ -71,18 +72,29 @@ def send_lead(lead):
         print('Failed to prepare lead.')
         return
 
-    client = OpenAI(
-        api_key=os.getenv('OPENAI_API_KEY')
-    )
+    try:
+        client = OpenAI(
+            api_key=os.getenv('OPENAI_API_KEY')
+        )
 
-    if (not client):
-        print('Failed to connect to OpenAI')
+        if (not client):
+            print('Failed to connect to OpenAI')
+            return
+
+        response = client.responses.create(
+            model="gpt-4o-mini",
+            instructions=system_prompt,
+            input=prepared_lead
+        )
+    except openai.APIConnectionError as e:
+        print(f'Failed to connect to OpenAI:\n{e}')
         return
-
-    response = client.responses.create(
-        model="gpt-4o-mini",
-        instructions=system_prompt,
-        input=prepared_lead
-    )
+    except openai.AuthenticationError as e:
+        print(f'Failed to authenticate user:\n{e}')
+    except openai.RateLimitError as e:
+        print(f'Too many attempts have been made. Slow down. \n{e}')
+    except openai.APIError as e:
+        print(f'Error has occured:\n{e}')
+        return
 
     print(response.output_text)

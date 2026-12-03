@@ -506,3 +506,8 @@ In this stage I actually send the lead to the LLM. To achieve this I will create
 I successfully have made the connection to the OpenAI and received a successful response. Theoretically I could use `pydantic` to define the structured output, but I think for this project it is enough to define it in the system prompt.
 Also I could not send the prepared lead straight to the AI, as it expected a string or array. So before sending it I converted it to string and it seems to be working fine for now.
 I noticed one unopened bracket at the end of response, but I will handle that in the next stage for the project.
+
+#### Fourth stage:
+I did not yet handle the validation of response, because in this stage I just handle the errors. I want to focus mainly on three type of errors - connection, authentication, and rate limits. I think these are a good enough for the scope of this project.
+To catch these I simply use try...except blocks.
+At first I catch `openai.APIConnectionError`, and then `openai.RateLimitError` and for all other errors I use a base class from which all other errors inherit - `openai.APIError`. This way I think that all of the errors will be caught if occured.
