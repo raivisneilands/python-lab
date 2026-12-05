@@ -531,3 +531,27 @@ To achieve this I had to return the AI response instead of just printing it. The
 I believe that this was a very good project to introduce how LLM gets integrated into python code. I learned how exactly to do that. And I have to say, that I found it simpler than I thought it would be.
 The next project will be more advanced, introduce more topics like fallback models, timeouts, retries, etc. And it also will have much more complicated python code as well which will help me solidify my python skills. I am thinking that I will use n8n in that project as well.
 The next project will be similarly started as this one - with a README.md inside that project with user story, my suggested workflow, tools, schemas & specifications. 
+
+### Project 2: Advanced AI Lead Qualification system.
+
+This is the more advanced version of the project 1 of this chapter. This project additionally to all things used in previous project, also includes n8n automated workflows, storing data in postgresql database, more advanced error handling.
+
+And I liked how I decided to split the previous project into phases. It was clear what needs to be worked on next. So I will try to do the same for this project. I will take the workflow from this projects `README.md` and then split it into phases to plan out the project.
+
+Phases of the project:
+- First phase: program can take path to JSON file as a input and validates it.
+- Second phase: program prepares the lead for AI and defines the structured output with `pydantic`, and system prompt.
+- Third phase: validate and store the AI response in the database.
+- Fourth phase: error handling for calling OpenAI API.
+- Fifth phase: business rules based on the qualification returned by the AI:
+    - handle not qualified leads,
+    - handle qualified leads by triggering n8n workflow,
+    - ask for user input for leads qualified as needing review.
+- Sixth phase: create a user interface using CLI:
+    - show all stored leads,
+    - show confirmed appointments,
+    - show filtered leads by service,
+    - show sorted leads, by budget, timeline.
+- Seventh phase: code review with AI & bug fixes and improvements.
+
+I think that this is a good split to use for this project. I tried to split this evenly, but I think that the fifth phase will be the longest since that includes also n8n automated workflows and I believe that these workflows will become a bit complicated, but I am looking forwards to this challenge.
