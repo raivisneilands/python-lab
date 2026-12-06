@@ -1,0 +1,8 @@
+{
+  "customer": "John Doe",
+  "email": "johndoe@example.com",
+  "service": "API integrations",
+  "company": "Company name",
+  "message": "Sample message",
+  "budget": 2500
+}
