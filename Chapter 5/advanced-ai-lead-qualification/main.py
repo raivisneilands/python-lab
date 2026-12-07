@@ -2,6 +2,7 @@ import sys
 import os
 import json
 import validator
+import ai
 
 def main():
     try:
@@ -33,6 +34,8 @@ def main():
     if (not validated):
         print('Validation failed. Stopping work.')
         return
+
+    ai.send_lead(lead_data)
 
 if __name__ == '__main__':
     main()

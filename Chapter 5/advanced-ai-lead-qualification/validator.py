@@ -48,7 +48,12 @@ def validate_lead(lead):
         print(f'"{lead['service']}" was not found in predefined services.')
         stop = True
 
-    if (lead['budget'] and lead['budget'] < 0):
+    try: 
+        budget = lead['budget']
+    except KeyError:
+        budget = None
+
+    if (budget and budget < 0):
         print('Budget must be a positive number.')
         stop = True
 

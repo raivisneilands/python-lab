@@ -1,8 +1,9 @@
 {
   "customer": "John Doe",
   "email": "johndoe@example.com",
-  "service": "API integrations",
-  "company": "Company name",
-  "message": "Sample message",
-  "budget": 2500
+  "service": "Email processing and classification",
+  "company": "FlowNation",
+  "message": "Hello, currently we are getting a lot of email, and the process of classifying them is long and error-prone. So we would like to use AI to make this process faster and less error-prone.",
+  "budget": 2500,
+  "current_process": "User manually checks each email and classifies them."
 }
