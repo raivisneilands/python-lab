@@ -1,4 +1,5 @@
 import validators
+import json
 
 required_fields = ['customer', 'email', 'company', 'service', 'message']
 defined_services = {
@@ -58,4 +59,37 @@ def validate_lead(lead):
         stop = True
 
     return not stop
-        
+
+
+def validate_ai_response(ai_response):
+    if (not ai_response):
+        print('Please provide the AI response which needs to be validated.')
+        return
+
+    print(f'AI RESPONSE:\n{json.dumps(ai_response, indent=4)}\n')
+
+    validated = True
+
+    service_match = False
+    for service in defined_services:
+        if (ai_response['recommended_service'] == defined_services[service]):
+            service_match = True
+
+    if (not service_match):
+        print('Recommended service was not among the defined services.')
+        validated = False
+
+    if (ai_response['service_fit'] not in ['good_fit', 'poor_fit', 'uncertain']):
+        print('Service fit value was not in allowed values.')
+        validated = False
+
+    if (ai_response['qualification'] not in ['qualified', 'not_qualified', 'needs_review']):
+        print(f'Returned qualification {ai_response['qualification']} was not in allowed list of qualifications: qualified, not qualified, needs review')
+        validated = False
+
+    if (not 0 <= ai_response['qualification_score'] <= 100):
+        print('Qualification score was not in range from 0 - 100')
+        validated = False
+
+    return validated
+    

@@ -1,7 +1,9 @@
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel
 import openai
 import dotenv
 import os
+import json
+import validator
 
 dotenv.load_dotenv()
 
@@ -30,11 +32,14 @@ Here is the services this company provides:
     'Custom AI assistants'
 ]
 
-You will receive a JSON file with company name, required service, and the message. Example:
+You will receive a JSON file with company name, required service, message, also optional fields are budget, timeline, anc current_process. Example:
 {
     "company": "string",
     "service": "string",
-    "message": "string"
+    "message": "string",
+    "budget": int,
+    "timeline": "string",
+    "current_process": "string"
 }
 
 For each incoming lead:
@@ -120,7 +125,7 @@ def send_lead(lead):
         "current_process": current_process
     }
 
-    print(prepared_lead)
+    print(json.dumps(prepared_lead, indent=4))
 
     try:
         client = openai.OpenAI(
@@ -134,7 +139,11 @@ def send_lead(lead):
             text_format=LeadResponse
         )
 
-        print(response.output_parsed)
+        ai_response = response.output_parsed.model_dump()
+        validated = validator.validate_ai_response(ai_response)
+        
+        if (not validated):
+            print('AI response failed the validation.')
 
     except openai.APIConnectionError as e:
         print(f'Failed to connect to OpenAI:\n{e}')

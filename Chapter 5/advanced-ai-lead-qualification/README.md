@@ -93,7 +93,7 @@ Incoming lead schema:
         Custom AI assistants
     ",
     "message": "Example additional information about the required service",
-    "budget_usd": 5000.00,
+    "budget": 5000.00,
     "timeline": "string",
     "current_process": "string"
 }

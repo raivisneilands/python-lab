@@ -565,3 +565,9 @@ I have implemented the next phase. In this phase I prepare the lead for sending.
 And as planned I used `pydantic`. At first I misunderstood it. I tried using it for the incoming lead and set it for the AI response, which as expected returned error. But then I quickly realized my mistake, and fixed it by setting it to actual expected AI response format.
 
 Other than that, most of the code was reused from the previous project.
+
+Next up is the third phase. I will begin this phase by validating the AI response and later I will store it inside a database. And since `pydantic` is already doing most of the validation, then I will do just a few checks which AI possibly could return incorrectly:
+- whether the recommended service is one of the defined services,
+- whether service fit is one of the allowed values,
+- whether qualification is one of the allowed values,
+- whether the qualification score is a value from 1 to 100,
