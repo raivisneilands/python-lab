@@ -570,4 +570,46 @@ Next up is the third phase. I will begin this phase by validating the AI respons
 - whether the recommended service is one of the defined services,
 - whether service fit is one of the allowed values,
 - whether qualification is one of the allowed values,
-- whether the qualification score is a value from 1 to 100,
+- whether the qualification score is a value from 1 to 100.
+
+When storing the AI responses I figured that it would be a good idea to see which lead the AI response is referencing. And to achieve this I also store incoming leads. I used GUI tool `pgAdmin 4` for creating the database and the tables. Here are the generated SQL queries for `leads` table and `ai_responses` table.
+```sql
+CREATE TABLE IF NOT EXISTS public.leads
+(
+    id_lead character varying(255) COLLATE pg_catalog."default" NOT NULL,
+    customer character varying(255) COLLATE pg_catalog."default" NOT NULL,
+    company character varying(255) COLLATE pg_catalog."default" NOT NULL,
+    service character varying(255) COLLATE pg_catalog."default" NOT NULL,
+    message text COLLATE pg_catalog."default" NOT NULL,
+    budget integer,
+    timeline text COLLATE pg_catalog."default",
+    current_process text COLLATE pg_catalog."default",
+    CONSTRAINT leads_pkey PRIMARY KEY (id_lead),
+    CONSTRAINT chk_positive_budget CHECK (budget >= 0)
+)
+
+CREATE TABLE IF NOT EXISTS public.ai_responses
+(
+    id_response character varying(255) COLLATE pg_catalog."default" NOT NULL,
+    lead_summary text COLLATE pg_catalog."default" NOT NULL,
+    identified_problem text COLLATE pg_catalog."default" NOT NULL,
+    customer_selected_service character varying(255) COLLATE pg_catalog."default" NOT NULL,
+    recommended_service character varying(255) COLLATE pg_catalog."default" NOT NULL,
+    reason text COLLATE pg_catalog."default",
+    service_fit character varying(255) COLLATE pg_catalog."default" NOT NULL,
+    qualification_score integer NOT NULL,
+    qualification character varying(255) COLLATE pg_catalog."default" NOT NULL,
+    missing_information character varying(255)[] COLLATE pg_catalog."default",
+    follow_up_questions character varying(255)[] COLLATE pg_catalog."default",
+    suggested_next_steps character varying(255)[] COLLATE pg_catalog."default",
+    CONSTRAINT ai_responses_pkey PRIMARY KEY (id_response),
+    CONSTRAINT chk_qualification_score_range CHECK (0 <= qualification_score AND qualification_score <= 100)
+)
+```
+This also introduces following constraints:
+- `leads.id_lead` is a primary key. I decided to assign `uuid` manually in python and then store it inside the database.
+- `ai_response.id_response` is a primary key. Same design principle as for `leads.id_lead`.
+- `leads.budget` must be a positive integer number. I did not use float because I think that here specific numbers could not be used, and approximate number, which usually is whole number.
+- `ai_response.qualification_score` must be between 0 - 100.
+
+Now that the tables are created, we can connect to the database and insert the data.
