@@ -144,6 +144,9 @@ def send_lead(lead):
         
         if (not validated):
             print('AI response failed the validation.')
+            return
+
+        return ai_response
 
     except openai.APIConnectionError as e:
         print(f'Failed to connect to OpenAI:\n{e}')

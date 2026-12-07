@@ -578,6 +578,7 @@ CREATE TABLE IF NOT EXISTS public.leads
 (
     id_lead character varying(255) COLLATE pg_catalog."default" NOT NULL,
     customer character varying(255) COLLATE pg_catalog."default" NOT NULL,
+    email character varying(255) COLLATE pg_catalog."default" NOT NULL,
     company character varying(255) COLLATE pg_catalog."default" NOT NULL,
     service character varying(255) COLLATE pg_catalog."default" NOT NULL,
     message text COLLATE pg_catalog."default" NOT NULL,
@@ -602,7 +603,13 @@ CREATE TABLE IF NOT EXISTS public.ai_responses
     missing_information character varying(255)[] COLLATE pg_catalog."default",
     follow_up_questions character varying(255)[] COLLATE pg_catalog."default",
     suggested_next_steps character varying(255)[] COLLATE pg_catalog."default",
+    lead_id character varying(255) COLLATE pg_catalog."default" NOT NULL,
     CONSTRAINT ai_responses_pkey PRIMARY KEY (id_response),
+        CONSTRAINT ai_responses_lead_id_fkey FOREIGN KEY (lead_id)
+        REFERENCES public.leads (id_lead) MATCH SIMPLE
+        ON UPDATE NO ACTION
+        ON DELETE CASCADE
+        NOT VALID,
     CONSTRAINT chk_qualification_score_range CHECK (0 <= qualification_score AND qualification_score <= 100)
 )
 ```
@@ -613,3 +620,17 @@ This also introduces following constraints:
 - `ai_response.qualification_score` must be between 0 - 100.
 
 Now that the tables are created, we can connect to the database and insert the data.
+
+Also I forgot the `email` column in the `leads` table, so that was added. Additionally I forgot about the foreign key that was supposed to reference the lead, which was also added.
+
+For connecting to the database I reused code from previous chapters.
+
+And for manipulating with the database, I will create a separate file `db_ops.py`. In this file all queries will be written and executed.
+
+I managed to achieve that the lead and AI response gets inserted into the database. I am really unsure if this was the best way to achieve this, but I achieved it, that is the important part I guess.
+
+To insert the lead, I took the `lead_data` after it was validated, so incorrectly formatted data does not get inserted into database. Then I added to `lead_data` the `uuid` id prefixed by 'lead-', which serves as the primary key. And then I passed that `lead_data` to `db_ops.insert_lead(cursor, connection, lead_data)` with all the arguments, and in that function I wrote, executed, and commited the insert query.
+
+As for the AI response insertion, it was basically the same. I made the `ai.send_lead(lead_data)` return the AI response, to which I added the `uuid` generated id prefixed by 'response-'. I used these prefixes with the thought that it would be easier to follow which id belongs to what. And then I added the `lead_data[id_lead]` to the response, which serves as the foreign key which references the lead to which the AI responded to. And then same as for the lead I call the `db_ops.insert_ai_response(cursor, connection, ai_response)` and write, execute, and commit the changes.
+
+With this, the third phase also is completed.

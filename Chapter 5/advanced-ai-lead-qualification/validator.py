@@ -66,8 +66,6 @@ def validate_ai_response(ai_response):
         print('Please provide the AI response which needs to be validated.')
         return
 
-    print(f'AI RESPONSE:\n{json.dumps(ai_response, indent=4)}\n')
-
     validated = True
 
     service_match = False
