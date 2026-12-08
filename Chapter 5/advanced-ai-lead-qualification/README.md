@@ -51,7 +51,10 @@ That's my situation. What would you suggest?
     - Since I will be using `pydantic` then I do not need to do basic validation (not empty, correct type) since that already is done by `pydantic`.
 6. Stores the AI response in database, regardless of qualification.
 7. Based on the resulted qualification:
-    - If lead is not qualified, then program exits after letting user know that le   
+    - If lead is not qualified, then program exits after letting user know that lead was not qualified.
+    - If lead is qualified, then program automatically triggers a webhook, which then sends the follow-up email to the customer regarding the call or meeting with possible dates and times, which also could be stored, and used to select available dates. Additionally sales team gets informed about the inquiry.
+        - The notifications will get tracked. When was it sent, to who was it sent, if it is sent, failed to sent.
+        - When user accepts one of the dates, then the meeting or call gets registered in the database and business can see arranged meetings or calls.
         - If no dates are available for the customer then the customer can reject the offered dates, and propose preferred dates, which then system handles by checking if it is available or not. The available dates are determined by the business - e.g. Tuesdays 10 AM - 12 PM, 13 PM - 14 PM, and Thursdays 9 AM - 11 AM. And to avoid double booking, the dates will get checked twice - when offering the dates and when user is confirming the dates.
     - If lead is qualified as needing review, then the information gets sent to the user, who then either confirms the lead as qualified, or denies it. When user receives the lead and confirms or denies it, a record gets stored in database - who reviewed, which lead was reviewed, when was the lead reviewed, the made decision, and optional comments.
         - If confirmed then the same webhook gets triggered as mentioned previously. And also database gets updated. 
