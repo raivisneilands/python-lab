@@ -49,13 +49,19 @@ def main():
         return
 
     lead_data['id_lead'] = f'lead-{str(uuid.uuid4())}'
-    db_ops.insert_lead(cursor, connection, lead_data)
+    lead_inserted = db_ops.insert_lead(cursor, connection, lead_data)
+    if (not lead_inserted):
+        print('Failed to store the lead in database.')
+        return
 
     ai_response = ai.send_lead(lead_data)
     ai_response['id_response'] = f'response-{str(uuid.uuid4())}'
     ai_response['lead_id'] = lead_data['id_lead']
 
-    db_ops.insert_ai_response(cursor, connection, ai_response)
-
+    ai_response_inserted = db_ops.insert_ai_response(cursor, connection, ai_response)
+    if (not ai_response_inserted):
+        print('Failed to store the AI response in database.')
+        return
+    
 if __name__ == '__main__':
     main()

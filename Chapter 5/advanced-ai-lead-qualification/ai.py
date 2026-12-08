@@ -1,14 +1,13 @@
-from pydantic import BaseModel
+import pydantic
 import openai
 import dotenv
 import os
-import json
 import validator
+import time
 
 dotenv.load_dotenv()
 
-class LeadResponse(BaseModel):
-    lead_summary: str
+class LeadResponse(pydantic.BaseModel):
     identified_problem: str
     customer_selected_service: str
     recommended_service: str
@@ -100,7 +99,7 @@ Example of valid JSON response
 }
 """
 
-def send_lead(lead):
+def connect_send_request(lead):
     try:
         budget = lead['budget']
     except KeyError:
@@ -125,26 +124,30 @@ def send_lead(lead):
         "current_process": current_process
     }
 
-    print(json.dumps(prepared_lead, indent=4))
+    client = openai.OpenAI(
+        api_key=os.getenv('OPENAI_API_KEY')
+    )
 
-    try:
-        client = openai.OpenAI(
-            api_key=os.getenv('OPENAI_API_KEY')
-        )
+    response = client.responses.parse(
+        model = "gpt-4o-mini",
+        instructions = system_prompt,
+        input = str(prepared_lead),
+        text_format=LeadResponse
+    )
 
-        response = client.responses.parse(
-            model = "gpt-4o-mini",
-            instructions = system_prompt,
-            input = str(prepared_lead),
-            text_format=LeadResponse
-        )
+    ai_response = response.output_parsed.model_dump()
 
-        ai_response = response.output_parsed.model_dump()
-        validated = validator.validate_ai_response(ai_response)
+    validated = validator.validate_ai_response(ai_response)
         
-        if (not validated):
-            print('AI response failed the validation.')
-            return
+    if (not validated):
+        print('AI response failed the validation.')
+        return
+    
+    return ai_response
+
+def send_lead(lead):
+    try:
+        ai_response = connect_send_request(lead)
 
         return ai_response
 
@@ -159,6 +162,31 @@ def send_lead(lead):
     except openai.RateLimitError as e:
         print(f'Too many attempts have been made. Slow down. \n{e}')
         return
+
+    except openai.APITimeoutError as e:
+        print(f'OpenAI servers took too long to respond. Trying again...')
+        for index, key in enumerate(range(2), start=2):
+            try:
+                print(f'Attempt - {index}')
+                ai_response = connect_send_request(lead)
+                return ai_response
+            except openai.APITimeoutError as e:
+                if (index == 3):
+                    print(f'OpenAI servers took too long to respond.')
+
+    except openai.InternalServerError as e:
+        print("Internal server error occured. Trying again.")
+        for index, key in enumerate(range(2), start=2):
+            try:
+                print(f'Attempt - {index}')
+                ai_response = connect_send_request(lead)
+                return ai_response
+            except openai.InternalServerError as e:
+                if (index == 3):
+                    print(f'Internal server error occured.')
+
+    except openai.BadRequestError as e:
+        print('There was an issue with your request. Check if everything is in order and try again.')
 
     except openai.APIError as e:
         print(f'Error has occured:\n{e}')

@@ -17,8 +17,10 @@ def insert_lead(cursor, connection, lead_data):
         ))
 
         connection.commit()
+        return True
     except Exception as e:
         print(f'Exception was caught:\n{e}')
+        return False
 
 def insert_ai_response(cursor, connection, ai_response):
     try:
@@ -43,5 +45,8 @@ def insert_ai_response(cursor, connection, ai_response):
         ))
 
         connection.commit()
+
+        return True
     except Exception as e:
         print(f'Exception was caught:\n{e}')
+        return False

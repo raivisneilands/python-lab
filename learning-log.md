@@ -634,3 +634,7 @@ To insert the lead, I took the `lead_data` after it was validated, so incorrectl
 As for the AI response insertion, it was basically the same. I made the `ai.send_lead(lead_data)` return the AI response, to which I added the `uuid` generated id prefixed by 'response-'. I used these prefixes with the thought that it would be easier to follow which id belongs to what. And then I added the `lead_data[id_lead]` to the response, which serves as the foreign key which references the lead to which the AI responded to. And then same as for the lead I call the `db_ops.insert_ai_response(cursor, connection, ai_response)` and write, execute, and commit the changes.
 
 With this, the third phase also is completed.
+
+I think that the possible errors for this phase also is done. The n8n errors will be handled in the next phase, because currently n8n is not connected, and there are no possible errors to be handled.
+
+It took some time on what exactly are the errors called if they get raised from calling the OpenAI API. And I am not sure yet, how can I test them. So for now I will just trust that they work. Maybe at a later time I will figure that out, and actually test them. But for now, the phase is completed.
