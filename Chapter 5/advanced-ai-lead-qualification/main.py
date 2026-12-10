@@ -6,6 +6,8 @@ import ai
 import database
 import uuid
 import db_ops
+import webhook
+import helpers
 
 def main():
     try:
@@ -62,6 +64,23 @@ def main():
     if (not ai_response_inserted):
         print('Failed to store the AI response in database.')
         return
+
+    if (ai_response['qualification'] == 'not_qualified'):
+        print("The lead was returned as not qualified. Stopping the program.")
+        return
+
+    if (ai_response['qualification'] == 'needs_review'):
+        print(f'Human decision is required for following lead.')
+        for item in lead_data:
+            print(f"{item}: {lead_data[item]}")
+        decision = input("Please confirm (y) or deny (n) this lead.")
+        if (decision.lower() == 'n'):
+            print('Lead was denied. Stopping program.')
+            return
+
+    available_dates = helpers.get_available_dates(cursor)
+
+    webhook.send_to_n8n(lead_data, ai_response, available_dates)
     
 if __name__ == '__main__':
     main()

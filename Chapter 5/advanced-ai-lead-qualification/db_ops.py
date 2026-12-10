@@ -50,3 +50,21 @@ def insert_ai_response(cursor, connection, ai_response):
     except Exception as e:
         print(f'Exception was caught:\n{e}')
         return False
+
+def get_planned_appointments(cursor):
+    try:
+        cursor.execute("""
+            SELECT * FROM appointments
+            ORDER BY datetime ASC;
+        """)
+
+        appointments = cursor.fetchall()
+
+        if (not appointments):
+            print("No appointments were found.")
+
+        return appointments
+    
+    except Exception as e:
+        print(f'Exception was caught: {e}')
+        return

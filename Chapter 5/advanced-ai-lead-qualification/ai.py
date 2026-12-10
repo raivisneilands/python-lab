@@ -3,11 +3,11 @@ import openai
 import dotenv
 import os
 import validator
-import time
 
 dotenv.load_dotenv()
 
 class LeadResponse(pydantic.BaseModel):
+    lead_summary: str
     identified_problem: str
     customer_selected_service: str
     recommended_service: str

@@ -638,3 +638,17 @@ With this, the third phase also is completed.
 I think that the possible errors for this phase also is done. The n8n errors will be handled in the next phase, because currently n8n is not connected, and there are no possible errors to be handled.
 
 It took some time on what exactly are the errors called if they get raised from calling the OpenAI API. And I am not sure yet, how can I test them. So for now I will just trust that they work. Maybe at a later time I will figure that out, and actually test them. But for now, the phase is completed.
+
+I have created the webhook file, where the n8n workflow will be triggered. The webhook sending is pretty much the same as in the previous project, only the payload is different. In the payload I send the lead itself, and the AI response. I send both because I will need the customer information which is inside the lead.
+
+And additionally I am using security authentication headers, which basically means I have the key set in `.env` and in the n8n. Then the sent key gets compared with the defined n8n key. And if they match then the workflow can start.
+
+But before sending I check whether the `qualification` is `qualified`. If it is `not_qualified` then user gets informed, and program stops the work. If it is `needs_review` then the lead is displayed to the user, which then confirms or denies the lead. If lead is denied, then user is informed that lead was denied and program stops work. If it is confirmed then, the webhook gets sent.
+
+And I think I will do some more thorough testing later. I will just build the MVP (minimal viable product) and after that I will test it and improve where it needs improving.
+
+I have to figure out a way to define the allowed meeting days and times. And since I need to upgrade the n8n plan to use variables, I will simply define the days in python and add them to payload. But then I could theoretically get the next 3 available slots and send these slots in the payload. But then I should check if these slots are available if the customer replies with their own suggested dates. One way to achieve this, I guess would be to send back the customer dates to python program, which then checks if one of these are available, and then confirm if is available, store the appointment in the database and send email to customer, that the appointment is set for specific date.
+
+With this I struggled. The issue was figuring out how to check whether appointment already exists and don't show that. What I came up is to add all possible dates and times, even if they are booked already. And then go through this list and remove those whose dates already exist in the database. And this was only one function, which returns all the available dates for the customer, which I will send to the webhook. 
+
+I finally got it working. There were issues with JSON sending and response as well. At first I tried to just send list of datetime objects, which did not work, so I fixed that by converting the datetime to string before appending to the list, so now it is a list of strings. And after that which confused me was the error which expected a valid JSON. But that error was thrown because the n8n was not set up yet to return a JSON. But that also if fixed now. The n8n receives the lead, AI response and available dates for the appointment with customer. At this point I will make the commit even though the phase is not completed yet.
