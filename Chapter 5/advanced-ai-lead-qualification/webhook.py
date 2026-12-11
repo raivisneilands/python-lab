@@ -1,6 +1,7 @@
 import requests
 import dotenv
 import os
+from json import decoder
 
 dotenv.load_dotenv()
 
@@ -24,5 +25,10 @@ def send_to_n8n(lead, ai_response, available_dates):
 
     response = requests.post(webhook_url, json=payload, headers=headers)
 
-    result = response.json()
-    print(result)
+    try:
+        result = response.json()
+        print(result)
+        return
+    except decoder.JSONDecodeError as e:
+        print('Response was not a valid JSON response.')
+        return

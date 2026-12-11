@@ -65,22 +65,59 @@ def main():
         print('Failed to store the AI response in database.')
         return
 
+    available_dates = helpers.get_available_dates(cursor)
+
+    ai_response['qualification'] = 'needs_review'
+
+    if (ai_response['qualification'] == 'qualified'):
+        print('Lead was qualified, sending it to n8n.')
+        webhook.send_to_n8n(lead_data, ai_response, available_dates)
+
     if (ai_response['qualification'] == 'not_qualified'):
         print("The lead was returned as not qualified. Stopping the program.")
         return
 
     if (ai_response['qualification'] == 'needs_review'):
         print(f'Human decision is required for following lead.')
+        reviewer = input("Please enter your full name: ")
+
+        print('LEAD FOR REVIEWING')
         for item in lead_data:
             print(f"{item}: {lead_data[item]}")
-        decision = input("Please confirm (y) or deny (n) this lead.")
-        if (decision.lower() == 'n'):
-            print('Lead was denied. Stopping program.')
-            return
+        
+        while (True):
+            decision = input("Please confirm (y) or deny (n) this lead: ").lower()
+            match decision:
+                case 'n':
+                    print('Lead was denied by the reviewer.')
+                    made_decision = 'denied'
+                    comments = input('Enter any comments for your decision, if you have any. Leave empty if no comment: ')
+                    break
 
-    available_dates = helpers.get_available_dates(cursor)
+                case 'y':
+                    made_decision = 'confirmed'
+                    ai_response['qualification'] = 'qualified'
+                    print('Lead was confirmed. Sending it to automated workflow.')
+                    
+                    comments = input('Enter any comments for your decision, if you have any. Leave empty if no comment: ')
+                    
+                    webhook.send_to_n8n(lead_data, ai_response, available_dates)
+                    break
 
-    webhook.send_to_n8n(lead_data, ai_response, available_dates)
+                case _:
+                    print('Invalid option. Try again.')
+
+
+        review = {
+            'id_review': str(uuid.uuid4()),
+            'lead_id': lead_data['id_lead'],
+            'reviewer': reviewer,
+            'decision': made_decision,
+            'comments': comments if (comments) else ""
+        }
+
+        db_ops.insert_lead_review(cursor, connection, review)
+
     
 if __name__ == '__main__':
     main()

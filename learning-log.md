@@ -654,3 +654,11 @@ With this I struggled. The issue was figuring out how to check whether appointme
 I finally got it working. There were issues with JSON sending and response as well. At first I tried to just send list of datetime objects, which did not work, so I fixed that by converting the datetime to string before appending to the list, so now it is a list of strings. And after that which confused me was the error which expected a valid JSON. But that error was thrown because the n8n was not set up yet to return a JSON. But that also if fixed now. The n8n receives the lead, AI response and available dates for the appointment with customer. At this point I will make the commit even though the phase is not completed yet.
 
 I changed how the date conirming works. The planned version was way too complicated for me and I could not figure it out. So in the end I send the available dates to the customer, then customer picks one, and if that date is available, which I check inside n8n by trying to find the date in database. If the Postgres node returns found date, then I ask the customer to select another date and try again. But if the date eas not found in the database, then the confirmation email gets sent to the customer with placeholder call link.
+
+Now I will work on the leads that were qualified as `needs_review` as it doesn't currently track who reviewed the lead, what lead was reviewed, the decision. For this I think I will simply do user inputs and then based on the decision, either send it to n8n, or simply store it in the database.
+
+I have implemented that. I manually changed the AI responses qualification first to `not_qualified` and then `needs_review` and in both case it works as expected. One thing I missed at first was, that after the lead is confirmed, I should change the qualification back to `qualified` because otherwise the n8n checks for qualification and if it is not `qualified` then it responds that lead was not qualified. And now it works.
+
+One thing I should fix is that when n8n doesn't return a JSON, then the program breaks. So to fix that, I will use `try...except` block which excepts the `JSONDecodeError` and prints out that response was not a valid JSON response. 
+
+The next thing I have to work on, is storing the confirmed appointments in the database.

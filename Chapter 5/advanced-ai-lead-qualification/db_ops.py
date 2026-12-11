@@ -68,3 +68,19 @@ def get_planned_appointments(cursor):
     except Exception as e:
         print(f'Exception was caught: {e}')
         return
+
+def insert_lead_review(cursor, connection, review):
+    if (not review):
+        print('Please provide the review which to store.')
+
+    try:
+        cursor.execute("""
+            INSERT INTO lead_reviews VALUES
+            (%s, %s, %s, %s, %s);
+        """, (review['id_review'], review['lead_id'], review['reviewer'], review['decision'], review['comments']))
+
+        connection.commit()
+
+    except Exception as e:
+        print(f'Exception was caught: {e}')
+        return
