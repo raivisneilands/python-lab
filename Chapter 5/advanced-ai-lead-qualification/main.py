@@ -67,8 +67,6 @@ def main():
 
     available_dates = helpers.get_available_dates(cursor)
 
-    ai_response['qualification'] = 'needs_review'
-
     if (ai_response['qualification'] == 'qualified'):
         print('Lead was qualified, sending it to n8n.')
         webhook.send_to_n8n(lead_data, ai_response, available_dates)

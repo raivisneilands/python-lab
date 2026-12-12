@@ -661,4 +661,12 @@ I have implemented that. I manually changed the AI responses qualification first
 
 One thing I should fix is that when n8n doesn't return a JSON, then the program breaks. So to fix that, I will use `try...except` block which excepts the `JSONDecodeError` and prints out that response was not a valid JSON response. 
 
-The next thing I have to work on, is storing the confirmed appointments in the database.
+The next thing I have to work on, is storing the confirmed appointments in the database. And I think I got that done as well. What I wasn't sure was how would I generate the ID for the appointment. But it turns out that I can use built in n8n node called crypto which can generate uuid which I am using inside my database.
+
+Next I think we should somehow simulate the notification process. I used a node to prepare notification JSON which will be sent, most likely with email. 
+
+After some trial and error, I believe that I am done with this phase. I changed this phase a little bit in the project README.md. Previously I planned that customer can choose their own dates if offered are not available, but that turned out to be too difficult to implement, so I just offered plenty of dates and times for the customer. The issue was even after the date approval was retried, it tried to store the date which was first selected (the unavailable date), and that failed, because I have set UNIQUE constraint on the date column inside database. So I used multiple `if` statements (one for email sending, one for inserting operation) to determine which date should be used.
+
+But there still is an issue currently, because it seems that the dates get less and less, when new appointments get booked. To fix this I think I will simply add dates until the list of available dates has reached certain amount of dates. I implemented this by using a `while` loop, which runs until available amount is 15 + the amount of dates in taken date list, to compensate for it. But I can already see issue with this such as the cases when booked appointments are thousands. Then it simply would create list of thousand items, just to remove them later. And I expect that in the review this will be fixed. But for now we can imagine that the company I am building this project is small, and won't have too many appointments at first, so I have some time to fix that.
+
+After changing the date planning, I ran the automation once more and it ran as expected.

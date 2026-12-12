@@ -11,9 +11,9 @@ def get_available_dates(cursor):
 
     print('\nNon-available dates:')
     for item in planned_appointmets:
-        print(f'{item[2]}, type: {type(item[2])}')
+        print(f'{item[2]}')
     
-    for i in range(21):
+    while (len(available) < 15 + len(planned_appointmets)):
         if (tomorrow.weekday() == 1):
             available.append(str(tomorrow.replace(hour=10, minute=0, second=0, microsecond=0)))
             available.append(str(tomorrow.replace(hour=14, minute=0, second=0, microsecond=0)))
@@ -27,7 +27,7 @@ def get_available_dates(cursor):
     tomorrow = today + timedelta(days=1) # reset back to today + 1
 
     if (planned_appointmets): 
-        for i in range(len(available)):
+        for i in range(21):
             if (tomorrow.weekday() == 1): # Tuesday
                 early = str(tomorrow.replace(hour=10, minute=0, second=0, microsecond=0))
                 late = str(tomorrow.replace(hour=14, minute=0, second=0, microsecond=0))
