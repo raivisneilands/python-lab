@@ -672,3 +672,9 @@ But there still is an issue currently, because it seems that the dates get less 
 After changing the date planning, I ran the automation once more and it ran as expected.
 
 I realized, that there is still one missing part to complete this phase, I forgot about the notification tracking. But that should be pretty straight forward - create a database table, after sending the notification, also update the database.
+
+And now we need to implement the simple user interface in the CLI. I think what I want it to do, is display leads with AI responses, display booked appointments, and display notifications. And all of these things are basic SQL queries, so it shouldn't be too difficult.
+
+I have completed this phase too, I believe. Code review will reveal whether I have finished it or not. But like I mentioned previously, this was not too difficult. Just a couple SQL queries and then format the output. I will say that I forgot again how to write queries with INNER JOIN, so I had to revise that. Other than that, nothing complicated.
+
+To implement the menu itself, I simply ask whether user wants to process a lead or enter the menu which is located in `menu.py` file which calls `db_ops.py` file for database actions. Lead processing remains unchanged.

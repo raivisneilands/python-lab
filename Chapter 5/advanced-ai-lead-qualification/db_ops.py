@@ -19,7 +19,7 @@ def insert_lead(cursor, connection, lead_data):
         connection.commit()
         return True
     except Exception as e:
-        print(f'Exception was caught:\n{e}')
+        print(f'EXCEPTION WAS CAUGHT: {e}')
         return False
 
 def insert_ai_response(cursor, connection, ai_response):
@@ -48,7 +48,7 @@ def insert_ai_response(cursor, connection, ai_response):
 
         return True
     except Exception as e:
-        print(f'Exception was caught:\n{e}')
+        print(f'EXCEPTION WAS CAUGHT: {e}')
         return False
 
 def get_planned_appointments(cursor):
@@ -66,7 +66,7 @@ def get_planned_appointments(cursor):
         return appointments
     
     except Exception as e:
-        print(f'Exception was caught: {e}')
+        print(f'EXCEPTION WAS CAUGHT: {e}')
         return
 
 def insert_lead_review(cursor, connection, review):
@@ -82,5 +82,59 @@ def insert_lead_review(cursor, connection, review):
         connection.commit()
 
     except Exception as e:
-        print(f'Exception was caught: {e}')
+        print(f'EXCEPTION WAS CAUGHT: {e}')
         return
+
+def get_processed_leads(cursor):
+    try:
+        cursor.execute("""
+            SELECT l.customer, l.company, l.service, a.lead_summary, a.identified_problem, a.qualification_score FROM leads l
+            INNER JOIN ai_responses a
+            ON a.lead_id = l.id_lead;
+        """)
+
+        leads = cursor.fetchall()
+
+        if (not leads):
+            print('No leads were found.')
+            return
+
+        return leads
+    except Exception as e:
+        print(f'EXCEPTION WAS CAUGHT: {e}')
+
+def get_appointments(cursor):
+    try:
+        cursor.execute("""
+            SELECT a.datetime, l.customer, l.company, l.email FROM appointments a
+            JOIN leads l
+            ON a.lead_id = l.id_lead;
+        """)
+
+        appointments = cursor.fetchall()
+
+        if (not appointments):
+            print('No appointments were found.')
+            return
+
+        return appointments
+    
+    except Exception as e:
+        print(f'EXCEPTION WAS CAUGHT: {e}')
+
+def get_notifications(cursor):
+    try:
+        cursor.execute("""
+            SELECT notification_type, recipient, status FROM notifications;
+        """)
+
+        notifications = cursor.fetchall()
+
+        if (not notifications):
+            print('No notifications were found.')
+            return
+
+        return notifications
+    
+    except Exception as e:
+        print(f'EXCEPTION WAS CAUGHT: {e}')
