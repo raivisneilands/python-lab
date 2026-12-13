@@ -7,7 +7,8 @@ defined_services = {
     "email_processing_and_classification": "Email processing and classification",
     "business_workflow_automation": "Business workflow automation",
     "api_integrations": "API integrations",
-    "custom_ai_assistants": "Custom AI assistants"
+    "custom_ai_assistants": "Custom AI assistants",
+    "none": "none"
 }
 
 def validate_lead(lead):

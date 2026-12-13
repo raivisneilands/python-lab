@@ -678,3 +678,13 @@ And now we need to implement the simple user interface in the CLI. I think what 
 I have completed this phase too, I believe. Code review will reveal whether I have finished it or not. But like I mentioned previously, this was not too difficult. Just a couple SQL queries and then format the output. I will say that I forgot again how to write queries with INNER JOIN, so I had to revise that. Other than that, nothing complicated.
 
 To implement the menu itself, I simply ask whether user wants to process a lead or enter the menu which is located in `menu.py` file which calls `db_ops.py` file for database actions. Lead processing remains unchanged.
+
+I am now trying multiple different leads, to see whether the LLM qualifies them correctly.
+
+First issue I encountered was when customer message does not match any service, then it returns the recommended service as different variants of none, so that is the first thing I need to fix in the system prompt.
+
+Also I see that sometimes it returns unneccessary follow-up questions, so that is the next thing I fix.
+
+Altogether the responses were too inconsistent, so I upgraded the prompt to AI generated prompt and it is much longer and more detailed. And after trying the new prompt multiple times with the same leads, I can say that the responses are a lot more consistent.
+
+I created a new file JSON with all the test leads called `test_leads.py`. The first 5 leads should return as qualified, next 5 as not qualified, and the last five should be returned as needing review.

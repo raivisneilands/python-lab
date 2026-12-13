@@ -65,6 +65,10 @@ def main():
                     return
 
                 ai_response = ai.send_lead(lead_data)
+                if (not ai_response):
+                    print('AI response was missing. Returning.')
+                    return
+                
                 ai_response['id_response'] = f'response-{str(uuid.uuid4())}'
                 ai_response['lead_id'] = lead_data['id_lead']
 

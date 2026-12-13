@@ -1,0 +1,137 @@
+[
+  {
+    "customer": "John Doe",
+    "email": "john.doe@example.com",
+    "service": "Email processing and classification",
+    "company": "FlowNation",
+    "message": "We receive around 500 customer emails every day. Our employees manually classify them into categories, identify urgent requests, and forward them to the appropriate departments. We want an AI solution to automate this process and reduce manual work.",
+    "budget": 2500,
+    "current_process": "Employees manually review, classify, and forward emails."
+  },
+  {
+    "customer": "Sarah Johnson",
+    "email": "sarah.johnson@example.com",
+    "service": "AI customer support automation",
+    "company": "TechStore",
+    "message": "Our online store receives hundreds of repetitive questions about delivery, returns, and product availability. Our support team spends most of its time answering the same questions. We want an AI assistant that can answer common questions automatically and forward complex cases to employees.",
+    "budget": 5000,
+    "current_process": "Customer support employees manually answer all inquiries."
+  },
+  {
+    "customer": "Michael Brown",
+    "email": "michael.brown@example.com",
+    "service": "Business workflow automation",
+    "company": "BuildPro",
+    "message": "Our employees manually transfer customer information from website forms into our internal spreadsheets and CRM. This creates duplicate records and takes several hours every week. We want to automate the entire process.",
+    "budget": 4000,
+    "current_process": "Employees manually copy information between different systems."
+  },
+  {
+    "customer": "Emily Davis",
+    "email": "emily.davis@example.com",
+    "service": "API integrations",
+    "company": "DataBridge",
+    "message": "We use three different business applications that do not communicate with each other. Employees manually export and import data between them. We want to integrate these systems using APIs so that information is synchronized automatically.",
+    "budget": 7000,
+    "current_process": "Manual data transfers between three applications."
+  },
+  {
+    "customer": "David Wilson",
+    "email": "david.wilson@example.com",
+    "service": "Custom AI assistants",
+    "company": "LegalPoint",
+    "message": "Our employees spend considerable time searching through internal documents to find information about company policies and procedures. We want a private AI assistant that can search our documents and provide relevant answers to employees.",
+    "budget": 10000,
+    "current_process": "Employees manually search through documents and folders."
+  },
+  {
+    "customer": "Robert Taylor",
+    "email": "robert.taylor@example.com",
+    "service": "AI customer support automation",
+    "company": "GreenGarden",
+    "message": "We need someone to redesign our garden and install a new irrigation system. We are looking for a landscaping company that can handle the entire project.",
+    "budget": 3000,
+    "current_process": "We currently maintain the garden ourselves."
+  },
+  {
+    "customer": "Jessica Miller",
+    "email": "jessica.miller@example.com",
+    "service": "Business workflow automation",
+    "company": "FitLife",
+    "message": "I want to hire a personal trainer who can create a customized workout plan and help me lose weight.",
+    "budget": 500,
+    "current_process": "I exercise at home without a structured plan."
+  },
+  {
+    "customer": "Daniel Anderson",
+    "email": "daniel.anderson@example.com",
+    "service": "API integrations",
+    "company": "AutoFix",
+    "message": "Our company needs a mechanic to repair five company vehicles. We are looking for someone experienced with engine diagnostics and vehicle maintenance.",
+    "budget": 6000,
+    "current_process": "We currently use a local repair shop."
+  },
+  {
+    "customer": "Laura Thomas",
+    "email": "laura.thomas@example.com",
+    "service": "Custom AI assistants",
+    "company": "SweetBakery",
+    "message": "We want to purchase a new commercial oven and need assistance selecting equipment suitable for a professional bakery.",
+    "budget": 8000,
+    "current_process": "We currently use an old commercial oven."
+  },
+  {
+    "customer": "James White",
+    "email": "james.white@example.com",
+    "service": "Email processing and classification",
+    "company": "TravelWorld",
+    "message": "We are looking for a travel agency that can organize a two-week holiday in Italy, including flights, hotels, and sightseeing activities.",
+    "budget": 4000,
+    "current_process": "We usually organize our holidays independently."
+  },
+  {
+    "customer": "Olivia Martin",
+    "email": "olivia.martin@example.com",
+    "service": "AI customer support automation",
+    "company": "Unknown Solutions",
+    "message": "Hello, we are interested in AI and would like to know what you can offer.",
+    "budget": 2000,
+    "current_process": "Not provided."
+  },
+  {
+    "customer": "William Harris",
+    "email": "william.harris@example.com",
+    "service": "Business workflow automation",
+    "company": "Harris Group",
+    "message": "We have some problems with our internal processes. We think automation might help, but we are not sure what exactly needs to be automated.",
+    "budget": 5000,
+    "current_process": "Not provided."
+  },
+  {
+    "customer": "Sophia Clark",
+    "email": "sophia.clark@example.com",
+    "service": "Email processing and classification",
+    "company": "CloudWorks",
+    "message": "We want to improve communication within our company. Employees sometimes miss important messages, but we haven't investigated why this happens or what solution would be appropriate.",
+    "budget": null,
+    "current_process": "Not provided."
+  },
+  {
+    "customer": "Benjamin Lewis",
+    "email": "benjamin.lewis@example.com",
+    "service": "API integrations",
+    "company": "RetailHub",
+    "message": "We need help improving our sales process. We currently use several tools, but we haven't identified the main problem yet. We would like to discuss possible solutions.",
+    "budget": 3000,
+    "current_process": "We use several different tools, but their purpose and integration requirements are unclear."
+  },
+  {
+    "customer": "Charlotte Walker",
+    "email": "charlotte.walker@example.com",
+    "service": "Custom AI assistants",
+    "company": "Walker Consulting",
+    "message": "We are interested in developing an AI assistant. It might help our employees, but we don't yet know what tasks it should perform or what information it would need.",
+    "budget": null,
+    "current_process": "Not provided."
+  }
+]

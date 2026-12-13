@@ -8,10 +8,6 @@ def get_available_dates(cursor):
 
     today = datetime.today().astimezone()
     tomorrow = today + timedelta(days=1) # to start from tomorrow as today can be already over
-
-    print('\nNon-available dates:')
-    for item in planned_appointmets:
-        print(f'{item[2]}')
     
     while (len(available) < 15 + len(planned_appointmets)):
         if (tomorrow.weekday() == 1):
@@ -55,9 +51,5 @@ def get_available_dates(cursor):
                         available.remove(late)
 
             tomorrow += timedelta(days=1)
-
-    print('\nAVAILABLE DATES:')
-    for i, item in enumerate(available):
-        print(f'{i:>2}: {item}')
 
     return available
