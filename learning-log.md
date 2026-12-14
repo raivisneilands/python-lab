@@ -688,3 +688,7 @@ Also I see that sometimes it returns unneccessary follow-up questions, so that i
 Altogether the responses were too inconsistent, so I upgraded the prompt to AI generated prompt and it is much longer and more detailed. And after trying the new prompt multiple times with the same leads, I can say that the responses are a lot more consistent.
 
 I created a new file JSON with all the test leads called `test_leads.py`. The first 5 leads should return as qualified, next 5 as not qualified, and the last five should be returned as needing review.
+
+And now I am doing a code review. For this I am using Claude chatbot. I gave him a senior engineer role, and his job is to review my code. And the result was quite bad. The code I wrote was in Junior level as Claude said. And I have a lot of things to fix and implement. Mostly error handling for API calls, database operations, etc.
+
+First thing I fixed, was I updated the database and created the `schema.sql` file which includes the SQL query which creates all tables wrapped inside a `BEGIN; ... COMMIT;` block, so all the code gets executed successfully or nothing gets executed at all.

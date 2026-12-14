@@ -70,6 +70,16 @@ To prevent duplicate leads, each lead will get assigned `uuid` id. And that will
 - n8n: handles the customer emailing, sales team notifying, meeting/call scheduling.
 - PostgreSQL: handles storing the analyzed leads, confirmed meetings/calls.
 
+### Database
+#### Create the database
+```sql
+CREATE DATABASE leads_db;
+```
+#### Execute the schema.sql script
+```
+psql -d leads_db -f schema.sql
+```
+
 ### Schemas & Specification
 Defined services: 
 ```py
@@ -385,7 +395,7 @@ Return only the structured JSON response. Do not include Markdown, explanations,
 
 ```
 
-Error handling:
+### Error handling:
 - Configuration error: user receives notification, that program failed to connect to OpenAI because of potentially incorrect credentials.
 - Connection error: user receives notification, that program failed to connect to OpenAI because the servers might temporary be down. Retry with exponential back off.
 - Rate limit error: notify user that too many attempts have been made in short amount of time. Suggest that user should try again later.
