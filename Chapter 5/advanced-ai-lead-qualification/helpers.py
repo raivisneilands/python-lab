@@ -1,8 +1,8 @@
 import db_ops
 from datetime import datetime, timedelta
 
-def get_available_dates(cursor):
-    planned_appointmets = db_ops.get_planned_appointments(cursor)
+def get_available_dates():
+    planned_appointmets = db_ops.get_planned_appointments()
 
     available = []
 
@@ -29,10 +29,10 @@ def get_available_dates(cursor):
                 late = str(tomorrow.replace(hour=14, minute=0, second=0, microsecond=0))
 
                 for app in planned_appointmets:
-                    if (early == app[2]):
+                    if (early == app['datetime']):
                         available.remove(early)
                         
-                    if (late == app[2]):
+                    if (late == app['datetime']):
                         available.remove(late)
                 
             if (tomorrow.weekday() == 3): # Thursday
@@ -41,13 +41,13 @@ def get_available_dates(cursor):
                 late = str(tomorrow.replace(hour=16, minute=0, second=0, microsecond=0))
 
                 for app in planned_appointmets:
-                    if (early == app[2]):
+                    if (early == app['datetime']):
                         available.remove(early)
 
-                    if (middle == app[2]):
+                    if (middle == app['datetime']):
                         available.remove(middle)
 
-                    if (late == app[2]):
+                    if (late == app['datetime']):
                         available.remove(late)
 
             tomorrow += timedelta(days=1)

@@ -3,7 +3,6 @@ import os
 import json
 import validator
 import ai
-import database
 import uuid
 import db_ops
 import webhook
@@ -11,15 +10,6 @@ import helpers
 import menu
 
 def main():
-    db_conn = database.connect()
-
-    if (db_conn):
-        connection = db_conn[0]
-        cursor = db_conn[1]
-    else:
-        print('No connection was made to database. Exiting.')
-        return
-
     user_choice = ''
     while (user_choice not in ['1', '2']):
         print('1 - Process lead\n2 - Enter menu')
@@ -59,7 +49,7 @@ def main():
                     return
 
                 lead_data['id_lead'] = f'lead-{str(uuid.uuid4())}'
-                lead_inserted = db_ops.insert_lead(cursor, connection, lead_data)
+                lead_inserted = db_ops.insert_lead(lead_data)
                 if (not lead_inserted):
                     print('Failed to store the lead in database.')
                     return
@@ -72,12 +62,12 @@ def main():
                 ai_response['id_response'] = f'response-{str(uuid.uuid4())}'
                 ai_response['lead_id'] = lead_data['id_lead']
 
-                ai_response_inserted = db_ops.insert_ai_response(cursor, connection, ai_response)
+                ai_response_inserted = db_ops.insert_ai_response(ai_response)
                 if (not ai_response_inserted):
                     print('Failed to store the AI response in database.')
                     return
 
-                available_dates = helpers.get_available_dates(cursor)
+                available_dates = helpers.get_available_dates()
 
                 if (ai_response['qualification'] == 'qualified'):
                     print('Lead was qualified, sending it to n8n.')
@@ -126,10 +116,10 @@ def main():
                         'comments': comments if (comments) else ""
                     }
 
-                    db_ops.insert_lead_review(cursor, connection, review)
+                    db_ops.insert_lead_review(review)
 
             case '2': # Enter menu case
-                menu.menu(cursor)
+                menu.menu()
 
             case _:
                 print('Invalid choice.')

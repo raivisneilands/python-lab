@@ -1,4 +1,20 @@
-def insert_lead(cursor, connection, lead_data):
+import database
+from database import DatabaseConnectionError
+import logging
+import sys
+
+try:
+    connection, cursor = database.connect()
+except DatabaseConnectionError as e:
+    logging.error(e)
+    sys.exit(1)
+except AttributeError as e:
+    logging.error(e)
+    sys.exit(1)
+# finally:
+#     database.disconnect(cursor, connection)
+
+def insert_lead(lead_data):
     try:
         cursor.execute("""
             INSERT INTO leads VALUES
@@ -22,7 +38,7 @@ def insert_lead(cursor, connection, lead_data):
         print(f'EXCEPTION WAS CAUGHT: {e}')
         return False
 
-def insert_ai_response(cursor, connection, ai_response):
+def insert_ai_response(ai_response):
     try:
         cursor.execute("""
             INSERT INTO ai_responses VALUES
@@ -51,7 +67,7 @@ def insert_ai_response(cursor, connection, ai_response):
         print(f'EXCEPTION WAS CAUGHT: {e}')
         return False
 
-def get_planned_appointments(cursor):
+def get_planned_appointments():
     try:
         cursor.execute("""
             SELECT * FROM appointments
@@ -69,7 +85,7 @@ def get_planned_appointments(cursor):
         print(f'EXCEPTION WAS CAUGHT: {e}')
         return
 
-def insert_lead_review(cursor, connection, review):
+def insert_lead_review(review):
     if (not review):
         print('Please provide the review which to store.')
 
@@ -85,10 +101,10 @@ def insert_lead_review(cursor, connection, review):
         print(f'EXCEPTION WAS CAUGHT: {e}')
         return
 
-def get_processed_leads(cursor):
+def get_processed_leads():
     try:
         cursor.execute("""
-            SELECT l.customer, l.company, l.service, a.lead_summary, a.identified_problem, a.qualification_score FROM leads l
+            SELECT l.customer, l.company, l.service, a.lead_summary, a.identified_problem, a.qualification, a.qualification_score FROM leads l
             INNER JOIN ai_responses a
             ON a.lead_id = l.id_lead;
         """)
@@ -96,14 +112,13 @@ def get_processed_leads(cursor):
         leads = cursor.fetchall()
 
         if (not leads):
-            print('No leads were found.')
-            return
+            return False
 
         return leads
     except Exception as e:
         print(f'EXCEPTION WAS CAUGHT: {e}')
 
-def get_appointments(cursor):
+def get_appointments():
     try:
         cursor.execute("""
             SELECT a.datetime, l.customer, l.company, l.email FROM appointments a
@@ -114,15 +129,14 @@ def get_appointments(cursor):
         appointments = cursor.fetchall()
 
         if (not appointments):
-            print('No appointments were found.')
-            return
+            return False
 
         return appointments
     
     except Exception as e:
         print(f'EXCEPTION WAS CAUGHT: {e}')
 
-def get_notifications(cursor):
+def get_notifications():
     try:
         cursor.execute("""
             SELECT notification_type, recipient, status FROM notifications;
@@ -131,8 +145,7 @@ def get_notifications(cursor):
         notifications = cursor.fetchall()
 
         if (not notifications):
-            print('No notifications were found.')
-            return
+            return False
 
         return notifications
     

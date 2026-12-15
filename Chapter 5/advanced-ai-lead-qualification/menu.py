@@ -1,6 +1,6 @@
 import db_ops
 
-def menu(cursor):
+def menu():
     print(
         "1 - Show processed leads\n"
         "2 - Show booked calls\n"
@@ -13,39 +13,55 @@ def menu(cursor):
 
         match user_choice:
             case '1':
-                leads = db_ops.get_processed_leads(cursor)
-                print(f'{'Nr.':<4}{'Customer':<20}{'Company':<20}{'Service':<40}{'QS':<4}{'Problem':<100}')
+                leads = db_ops.get_processed_leads()
+
+                if (not leads):
+                    print('No leads were found')
+                    return
+
+                print(f'{'Nr.':<4}{'Customer':<20}{'Company':<20}{'Service':<40}{'Qualification':<20}{'QS':<4}{'Problem':<100}')
                 for index, lead in enumerate(leads, start=1):
                     print(
                         f'{index:<4}'
-                        f'{lead[0]:<20}'
-                        f'{lead[1]:<20}'
-                        f'{lead[2]:<20}'
-                        f'{lead[5]:<4}'
-                        f'{lead[4]:<100}'
+                        f'{lead['customer']:<20}'
+                        f'{lead['company']:<20}'
+                        f'{lead['service']:<40}'
+                        f'{lead['qualification']:<20}'
+                        f'{lead['qualification_score']:<4}'
+                        f'{lead['lead_summary']:<100}'
                     )
 
             case '2':
-                appointments = db_ops.get_appointments(cursor)
-                print(f'{'Nr.':<4}{'Date':<27}{'Customer':<20}{'Company':<20}{'Email':<40}')
-                for index, app, in enumerate(appointments, start=1):
+                appointments = db_ops.get_appointments()
+
+                if (not appointments):
+                    print('No appointments were found.')
+                    return
+
+                print(f'{'Nr.':<4}{'Date':<25}{'Customer':<20}{'Company':<20}{'Email':<40}')
+                for index, app in enumerate(appointments, start=1):
                     print(
                         f'{index:<4}'
-                        f'{app[0]:<27}'
-                        f'{app[1]:<20}'
-                        f'{app[2]:<20}'
-                        f'{app[3]:<40}'
+                        f'{app['datetime']:<25}'
+                        f'{app['customer']:<20}'
+                        f'{app['company']:<20}'
+                        f'{app['email']:<40}'
                     )
 
             case '3':
-                notifications = db_ops.get_notifications(cursor)
+                notifications = db_ops.get_notifications()
+                
+                if (not notifications):
+                    print('No notifications were found.')
+                    return
+                
                 print(f'{'Nr.':<4}{'Type':<30}{'Recipient':<20}{'Status':<10}')
-                for index, app, in enumerate(notifications, start=1):
+                for index, notif in enumerate(notifications, start=1):
                     print(
                         f'{index:<4}'
-                        f'{app[0].replace("_", " ").capitalize():<30}'
-                        f'{app[1].replace("_", " ").capitalize():<20}'
-                        f'{app[2].capitalize():<20}'
+                        f'{notif['notification_type'].replace("_", " ").capitalize():<30}'
+                        f'{notif['recipient'].replace("_", " ").capitalize():<20}'
+                        f'{notif['status'].capitalize():<20}'
                     )
 
             case _:
