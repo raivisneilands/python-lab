@@ -692,3 +692,26 @@ I created a new file JSON with all the test leads called `test_leads.py`. The fi
 And now I am doing a code review. For this I am using Claude chatbot. I gave him a senior engineer role, and his job is to review my code. And the result was quite bad. The code I wrote was in Junior level as Claude said. And I have a lot of things to fix and implement. Mostly error handling for API calls, database operations, etc.
 
 First thing I fixed, was I updated the database and created the `schema.sql` file which includes the SQL query which creates all tables wrapped inside a `BEGIN; ... COMMIT;` block, so all the code gets executed successfully or nothing gets executed at all.
+
+The first commit of this code review was where I created the database schema.sql file and updated the database itself. Here is the list for that commit:
+- Save the table definitions in the repo as schema.sql. Create leads first, and remove the OWNER TO and TABLESPACE lines.
+- Change missing_information, follow_up_questions and suggested_next_steps from varchar(255)[] to text[]. One long AI sentence currently fails the insert and loses the lead.
+- Change appointments.datetime from varchar to timestamptz, and make sure n8n writes real timestamps (ISO format).
+- Add leads.status (for example received, analyzed, analysis_failed, awaiting_review, notified, notification_pending, booked, denied) and created_at timestamptz DEFAULT now() on every table.
+- Add model, prompt_version, input_tokens and output_tokens to ai_responses.
+- Add reviewed_at to lead_reviews. Add lead_id (foreign key), created_at and sent_at to notifications, as your brief requires.
+- Add UNIQUE(lead_id) on ai_responses, and on appointments if one lead gets one appointment.
+- Add a content_hash column with a UNIQUE constraint on leads for real duplicate detection (a random UUID cannot detect repeats).
+- Add CHECK constraints on qualification, service_fit, decision, lead status and notification status.
+
+As for the second commit, where I forgot to update this `learning-log.md`, here is a list of things that I needed to implement. The main focus of this commit was `database.py` file. 
+
+This was the list of things that I implemented/fixed:
+- Add connect_timeout=5 to psycopg2.connect, so an unreachable host fails fast instead of hanging.
+- Report all missing environment variables at once, using their real names (DB_HOST, DB_NAME, DB_USER, DB_PASS), not host or name.
+- Stop returning None on failure. Let connect() raise an error (or a custom one) and let main.py decide what to print and which exit code to use. Remove the print calls from this module.
+- Catch psycopg2.OperationalError, the conventional import, instead of errors.OperationalError.
+- Make disconnect safe to call when the connection or cursor is None, and call it from a finally block in main.py.
+- Use a dict-style cursor (RealDictCursor) so callers use column names, and consider returning only the connection and opening short-lived cursors inside each function.
+
+All of these things weren't critical for the functionality of the program, but Claude (as a senior engineer) suggested I fix them, so I did.
