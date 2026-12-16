@@ -283,6 +283,11 @@ Use an empty string only when a string value genuinely cannot be determined and 
 Return only the structured JSON response. Do not include Markdown, explanations, or additional text.
 """
 
+prompt = {
+    'system_prompt': system_prompt,
+    'prompt_version': 'v2'
+}
+
 def connect_send_request(lead):
     try:
         budget = lead['budget']
@@ -320,6 +325,10 @@ def connect_send_request(lead):
     )
 
     ai_response = response.output_parsed.model_dump()
+    ai_response['model'] = response.model
+    ai_response['prompt_version'] = prompt['prompt_version']
+    ai_response['input_tokens'] = response.usage.input_tokens
+    ai_response['output_tokens'] = response.usage.output_tokens
 
     validated = validator.validate_ai_response(ai_response)
         

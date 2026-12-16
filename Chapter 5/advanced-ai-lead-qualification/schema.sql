@@ -16,7 +16,7 @@ CREATE TABLE IF NOT EXISTS public.leads
     timeline text,
     current_process text,
     email character varying(255) NOT NULL,
-    status character varying(255) NOT NULL DEFAULT 'received' ,
+    status character varying(255) NOT NULL DEFAULT 'received',
     created_at timestamp with time zone NOT NULL DEFAULT now(),
     content_hash text NOT NULL,
     CONSTRAINT leads_pkey PRIMARY KEY (id_lead),

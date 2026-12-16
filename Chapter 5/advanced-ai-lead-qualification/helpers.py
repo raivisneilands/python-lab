@@ -2,7 +2,7 @@ import db_ops
 from datetime import datetime, timedelta
 
 def get_available_dates():
-    planned_appointmets = db_ops.get_planned_appointments()
+    planned_appointmets = db_ops.get_appointments()
 
     available = []
 

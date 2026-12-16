@@ -3,7 +3,7 @@
   "email": "johndoe@example.com",
   "service": "Email processing and classification",
   "company": "FlowNation",
-  "message": "We receive around 500 customer emails every day. Our employees manually classify them into categories, identify urgent requests, and forward them to the appropriate departments. We want an AI solution to automate this process and reduce manual work.",
+  "message": "We receive around 400 customer emails every day. Our employees manually classify them into categories, identify urgent requests, and forward them to the appropriate departments. We want an AI solution to automate this process and reduce manual work.",
   "budget": 2500,
   "timeline": "3-4 months",
   "current_process": "Employees manually review, classify, and forward emails."

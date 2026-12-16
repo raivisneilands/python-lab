@@ -19,16 +19,16 @@ def menu():
                     print('No leads were found')
                     return
 
-                print(f'{'Nr.':<4}{'Customer':<20}{'Company':<20}{'Service':<40}{'Qualification':<20}{'QS':<4}{'Problem':<100}')
+                print(f'{'Nr.':<4}{'Customer':<20}{'Company':<20}{'Service':<40}{'Status':<20}{'Qualification':<20}{'Decision':<20}')
                 for index, lead in enumerate(leads, start=1):
                     print(
                         f'{index:<4}'
                         f'{lead['customer']:<20}'
                         f'{lead['company']:<20}'
                         f'{lead['service']:<40}'
+                        f'{lead['status'] if lead['status'] else "None":<20}'
                         f'{lead['qualification']:<20}'
-                        f'{lead['qualification_score']:<4}'
-                        f'{lead['lead_summary']:<100}'
+                        f'{lead['decision'] if lead['decision'] else "No decision needed":<20}'
                     )
 
             case '2':

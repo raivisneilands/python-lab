@@ -715,3 +715,14 @@ This was the list of things that I implemented/fixed:
 - Use a dict-style cursor (RealDictCursor) so callers use column names, and consider returning only the connection and opening short-lived cursors inside each function.
 
 All of these things weren't critical for the functionality of the program, but Claude (as a senior engineer) suggested I fix them, so I did.
+
+Next up the focus was on `db_ops.py` file. This was the list I worked on:
+- Call connection.rollback() in every except, or use with connection:. Without it, one failed query leaves the shared connection unusable ("current transaction is aborted"). The read functions will need the connection, not only the cursor.
+- In insert_lead_review, add return False after the empty-input check, and return True on success. Right now success returns None, so callers cannot check it.
+- Write column lists in every INSERT (INSERT INTO leads (id_lead, customer, ...) VALUES ...), so adding columns does not break them.
+- Catch psycopg2.Error instead of Exception, log with logging.exception and the operation name, and do not print row data (it can contain emails).
+- Use one return contract: list functions return [] for no rows and raise (or return a clear failure) on errors. Remove the "No leads found" prints from this layer.
+- Change get_processed_leads to a LEFT JOIN on the review table (keep the normal join to the AI responses), so leads that were never reviewed still show up. Include status, qualification and the review decision, and add ORDER BY.
+- Make get_planned_appointments return only upcoming appointments (WHERE datetime >= now()), name the columns instead of SELECT *, and merge or rename the two overlapping appointment queries.
+- Add functions to update a lead's status, store the model, prompt version and token usage with the AI response.
+- Detect duplicates on lead insert operations (unique content_hash).
