@@ -1,65 +1,111 @@
 import validators
-import json
 
 required_fields = ['customer', 'email', 'company', 'service', 'message']
-defined_services = {
-    "ai_customer_support_automation": "AI customer support automation",
-    "email_processing_and_classification": "Email processing and classification",
-    "business_workflow_automation": "Business workflow automation",
-    "api_integrations": "API integrations",
-    "custom_ai_assistants": "Custom AI assistants",
-    "none": "none"
-}
+customer_services = [
+    "AI customer support automation",
+    "Email processing and classification",
+    "Business workflow automation",
+    "API integrations",
+    "Custom AI assistants"
+]
+ai_recommended_services = [
+    "AI customer support automation",
+    "Email processing and classification",
+    "Business workflow automation",
+    "API integrations",
+    "Custom AI assistants",
+    "none"
+]
+allowed_qualifications = ['qualified', 'not_qualified', 'needs_review']
+allowed_service_fit = ['good_fit', 'poor_fit', 'uncertain']
 
+
+def normalize_lead(lead):
+    email = lead.get('email')
+    if (email and isinstance(email, str)):
+        lead['email'] = email.lower()
+    
+    for field in lead:
+        if (isinstance(lead[field], str)):
+            lead[field] = lead[field].strip()
+    
+    return lead
+    
 def validate_lead(lead):
     if (not lead):
         print('Lead was not provided for validator.')
         return
 
-    stop = False
+    if (not isinstance(lead, dict)):
+        print('Lead was not a valid dict object.')
+        return
+    
+    issues = []
 
     for field in required_fields:
-        try:
-            if (field not in lead):
-                print(f'Required field {field} is missing from the lead')
-                stop = True
+        if (field not in lead):
+            issues.append(f'Required field {field} is missing from the lead')
+            continue
 
-            if (not isinstance(lead[field], str)):
-                print(f'Field {field} is not correct type. Must be string, but found {type(lead[field])}')
-                stop = True
+        if (not isinstance(lead[field], str)):
+            issues.append(f'Field {field} is not correct type. Must be string, but found {type(lead[field])}')
 
-            if (isinstance(lead[field], str) and len(lead[field]) < 1):
-                print(f'Value for field {field} is empty.')
-                stop = True
+        if (isinstance(lead[field], str) and len(lead[field]) < 1):
+            issues.append(f'Value for field {field} is empty.')
 
-        except KeyError:
-            print('Required values were missing. Can not continue work.')
-            return
+        if (field != 'message' and isinstance(lead[field], str) and len(lead[field]) > 255):
+            issues.append(f'Value was too long for {field} field.')
 
-    if (not validators.email(lead['email'])):
-        print('Email was using invalid format.')
-        stop = True
+    if (isinstance(lead.get('email'), str)):
+        if (not validators.email(lead['email'])):
+            issues.append('Email was using invalid format.')
 
-    service_match = False
+    if (lead.get('service')):
+        service_match = False
+        for service in customer_services:
+            if(service == lead['service']):
+                service_match = True
 
-    for service in defined_services:
-        if(defined_services[service] == lead['service']):
-            service_match = True
+        if (not service_match):
+            issues.append(f'"{lead['service']}" was not found in predefined services.')
 
-    if (not service_match):
-        print(f'"{lead['service']}" was not found in predefined services.')
-        stop = True
+    message = lead.get('message')
+    if (message and isinstance(message, str) and len(message) > 2000):
+        issues.append("Message exceeds the maximum of 2000 characters")
 
-    try: 
-        budget = lead['budget']
-    except KeyError:
-        budget = None
+    budget = lead.get('budget')
 
-    if (budget and budget < 0):
-        print('Budget must be a positive number.')
-        stop = True
+    if budget is not None:
+        if isinstance(budget, bool) or not isinstance(budget, int):
+            issues.append('Budget must be a number.')
+        elif budget <= 0:
+            issues.append('Budget must be a positive number.')
+        elif budget > 2_000_000_000:
+            issues.append('Budget is too large.')
 
-    return not stop
+    timeline = lead.get('timeline')
+    if (timeline is not None):
+        if (not isinstance(timeline, str)):
+            issues.append(f'Field timeline is not a string.')
+
+        if (isinstance(timeline, str) and len(timeline) > 2000):
+            issues.append('Timeline exceeds the maximum 2000 characters.')
+
+    current_process = lead.get('current_process')
+    if (current_process is not None):
+        if (not isinstance(current_process, str)):
+            issues.append(f'Field current_process is not a string.')
+
+        if (isinstance(current_process, str) and len(current_process) > 2000):
+            issues.append('current_process exceeds the maximum 2000 characters.')
+
+    if (issues):
+        print('Issues were found.')
+        for issue in issues:
+            print(issue)
+        return False
+
+    return True
 
 
 def validate_ai_response(ai_response):
@@ -70,25 +116,32 @@ def validate_ai_response(ai_response):
     validated = True
 
     service_match = False
-    for service in defined_services:
-        if (ai_response['recommended_service'] == defined_services[service]):
+    for service in ai_recommended_services:
+        if (ai_response['recommended_service'] == service):
             service_match = True
 
     if (not service_match):
         print('Recommended service was not among the defined services.')
         validated = False
 
-    if (ai_response['service_fit'] not in ['good_fit', 'poor_fit', 'uncertain']):
+    if (ai_response['service_fit'] not in allowed_service_fit):
         print('Service fit value was not in allowed values.')
         validated = False
 
-    if (ai_response['qualification'] not in ['qualified', 'not_qualified', 'needs_review']):
+    if (ai_response['qualification'] not in allowed_qualifications):
         print(f'Returned qualification {ai_response['qualification']} was not in allowed list of qualifications: qualified, not qualified, needs review')
         validated = False
 
     if (not 0 <= ai_response['qualification_score'] <= 100):
         print('Qualification score was not in range from 0 - 100')
         validated = False
+
+    service_fit = ai_response.get('service_fit')
+    qualification = ai_response.get('qualification')
+
+    if (service_fit == 'poor_fit' and qualification == 'qualified'):
+        ai_response['qualification'] = 'needs_review'
+        ai_response['reason'] = ai_response.get('reason') + ' Was changed to needs_review because of conflicting qualification and service_fit results.'
 
     return validated
     

@@ -42,6 +42,7 @@ def main():
                     print('Lead was not in correct JSON format.')
                     return
 
+                lead_data = validator.normalize_lead(lead_data)
                 validated = validator.validate_lead(lead_data)
                 
                 if (not validated):

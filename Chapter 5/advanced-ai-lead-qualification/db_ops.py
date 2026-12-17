@@ -36,7 +36,7 @@ def check_existing_lead(content_hash):
         return False
 
 def insert_lead(lead_data):
-    content = lead_data.get("email") + '-' + lead_data.get('message')
+    content = lead_data.get("email").lower() + '-' + lead_data.get('message').lower()
     content_hash = hashlib.sha1(content.encode()).hexdigest()
 
     lead_exists = check_existing_lead(content_hash)
@@ -131,7 +131,8 @@ def insert_ai_response(ai_response):
 
 def insert_lead_review(review):
     if (not review):
-        print('Please provide the review which to store.')
+        logging.error('Please provide the review which to store.')
+        return False
 
     try:
         cursor.execute("""

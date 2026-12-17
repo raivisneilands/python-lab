@@ -726,3 +726,18 @@ Next up the focus was on `db_ops.py` file. This was the list I worked on:
 - Make get_planned_appointments return only upcoming appointments (WHERE datetime >= now()), name the columns instead of SELECT *, and merge or rename the two overlapping appointment queries.
 - Add functions to update a lead's status, store the model, prompt version and token usage with the AI response.
 - Detect duplicates on lead insert operations (unique content_hash).
+
+Before the `validator.py` file I missed one small thing in `db_ops.py` file. Which could cause a crash. It was inside the `insert_lead_review(review)` function. First thing I did was check whether the review was passed to this function. But I did not return if it wasn't, so in further code, it could cause crashes, so I logged that review was not provided, and return.
+
+Now I focused on `validator.py` file. Here is the list I worked on:
+- Check isinstance(lead, dict) first. A JSON list or string currently raises a TypeError.
+- Add continue after reporting a missing field, so the code does not fall through into lead[field] and the KeyError path. Then report every problem, not just the first.
+- Check types before comparing. budget as a string ("5000") currently raises a TypeError on budget < 0.
+- Add a maximum length per field (keep each at or below the column size in the schema), and .strip() values so whitespace-only text counts as empty.
+- Keep two service lists: the five services for customer input, and the five plus none for AI output. A lead with service none should be rejected.
+- Return a list of error messages (empty means valid) instead of printing and returning a bool. Use the same return type in every branch.
+- Validate the optional timeline and current_process (string type, length limit), since they go straight into the AI prompt.
+- Tighten budget: a number but not True/False, finite, and decide between "positive" and "non-negative" (the message says positive, but 0 is accepted). Match integer versus decimal to the database column.
+- Normalize the lead before storing it: strip whitespace and lowercase the email. This is also what duplicate detection needs.
+- Define allowed values once, as constants or an Enum, and reuse them in the prompt, the Pydantic model and the error messages.
+- Add a cross-field rule for the AI response, for example a qualified answer with poor_fit or a very low score becomes needs_review.
