@@ -1,4 +1,6 @@
 import validators
+from typing import Literal, get_args
+import logging
 
 required_fields = ['customer', 'email', 'company', 'service', 'message']
 customer_services = [
@@ -8,7 +10,7 @@ customer_services = [
     "API integrations",
     "Custom AI assistants"
 ]
-ai_recommended_services = [
+AIRecommendedServices = Literal[
     "AI customer support automation",
     "Email processing and classification",
     "Business workflow automation",
@@ -16,8 +18,8 @@ ai_recommended_services = [
     "Custom AI assistants",
     "none"
 ]
-allowed_qualifications = ['qualified', 'not_qualified', 'needs_review']
-allowed_service_fit = ['good_fit', 'poor_fit', 'uncertain']
+AllowedQualifications = Literal['qualified', 'not_qualified', 'needs_review']
+AllowedServiceFit = Literal['good_fit', 'poor_fit', 'uncertain']
 
 
 def normalize_lead(lead):
@@ -116,7 +118,7 @@ def validate_ai_response(ai_response):
     validated = True
 
     service_match = False
-    for service in ai_recommended_services:
+    for service in list(get_args(AIRecommendedServices)):
         if (ai_response['recommended_service'] == service):
             service_match = True
 
@@ -124,16 +126,12 @@ def validate_ai_response(ai_response):
         print('Recommended service was not among the defined services.')
         validated = False
 
-    if (ai_response['service_fit'] not in allowed_service_fit):
+    if (ai_response['service_fit'] not in list(get_args(AllowedServiceFit))):
         print('Service fit value was not in allowed values.')
         validated = False
 
-    if (ai_response['qualification'] not in allowed_qualifications):
+    if (ai_response['qualification'] not in list(get_args(AllowedQualifications))):
         print(f'Returned qualification {ai_response['qualification']} was not in allowed list of qualifications: qualified, not qualified, needs review')
-        validated = False
-
-    if (not 0 <= ai_response['qualification_score'] <= 100):
-        print('Qualification score was not in range from 0 - 100')
         validated = False
 
     service_fit = ai_response.get('service_fit')
@@ -143,5 +141,10 @@ def validate_ai_response(ai_response):
         ai_response['qualification'] = 'needs_review'
         ai_response['reason'] = ai_response.get('reason') + ' Was changed to needs_review because of conflicting qualification and service_fit results.'
 
+    if ai_response['manipulation_detected'] and ai_response['qualification'] != 'needs_review':
+        ai_response['qualification'] = 'needs_review'
+        ai_response['reason'] += ' Changed to needs_review: possible manipulation attempt.'
+        logging.warning('Manipulation flag forced needs_review')
+    
     return validated
     

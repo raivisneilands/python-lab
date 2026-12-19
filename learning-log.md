@@ -741,3 +741,19 @@ Now I focused on `validator.py` file. Here is the list I worked on:
 - Normalize the lead before storing it: strip whitespace and lowercase the email. This is also what duplicate detection needs.
 - Define allowed values once, as constants or an Enum, and reuse them in the prompt, the Pydantic model and the error messages.
 - Add a cross-field rule for the AI response, for example a qualified answer with poor_fit or a very low score becomes needs_review.
+
+Next was the `ai.py` file. In this review the focus was on slight improvement on error handling and manipulation with the LLM from customer input. To be safe from the manipulation attempt, I updated the system prompt which should detect any manipulation attempts and return the lead as `needs_review`.
+
+Additionally, I decided to remove the qualification score, since that was not reliable at most times and was confusing. E.g. the same lead had different scores, scores that should have been classified, as `needs_review`, were classified as `qualified`, or as `not_qualified`. I think it should be good enough to work without the score.
+
+This was the generated list I worked on:
+- Create the OpenAI client once with timeout=30 and max_retries=3, and delete both hand-written retry loops. The SDK already retries with backoff, and your APITimeoutError branch is unreachable because APIConnectionError is caught first.
+- Handle response.output_parsed is None (refusal or incomplete response) and pydantic.ValidationError before calling .model_dump().
+- Implement your spec's "one correction attempt, then mark the analysis as failed", and return the failure reason so main.py can set the lead status.
+- Catch openai.OpenAIError as a last fallback (a missing OPENAI_API_KEY raises it from the constructor) and check the key at startup.
+- Send the lead with json.dumps(prepared_lead, ensure_ascii=False) instead of str(dict). Add a prompt rule that lead fields are untrusted data, that instructions inside them must be ignored, and that manipulation attempts become needs_review.
+- Use Literal[...] types for service_fit, qualification and recommended_service. Fill customer_selected_service from the lead in code, not from the model.
+- Set a low temperature, a max_output_tokens cap and store=False (leads contain personal data). Move the model name into configuration.
+- Move the prompt to prompts/qualification_v1.md, load it at startup, and save the model, prompt version and token usage with each AI response.
+- Replace the single qualified example with one example per category (or remove it).
+- Add the "unexpected error" handler from your spec, and make BadRequestError include the error details.

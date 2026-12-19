@@ -72,7 +72,7 @@ def main():
 
                 if (ai_response['qualification'] == 'qualified'):
                     print('Lead was qualified, sending it to n8n.')
-                    # webhook.send_to_n8n(lead_data, ai_response, available_dates)
+                    webhook.send_to_n8n(lead_data, ai_response, available_dates)
 
                 if (ai_response['qualification'] == 'not_qualified'):
                     print("The lead was returned as not qualified. Stopping the program.")
@@ -102,7 +102,7 @@ def main():
                                 
                                 comments = input('Enter any comments for your decision, if you have any. Leave empty if no comment: ')
                                 
-                                # webhook.send_to_n8n(lead_data, ai_response, available_dates)
+                                webhook.send_to_n8n(lead_data, ai_response, available_dates)
                                 break
 
                             case _:

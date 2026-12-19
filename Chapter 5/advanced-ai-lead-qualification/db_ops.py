@@ -96,9 +96,9 @@ def insert_ai_response(ai_response):
     try:
         cursor.execute("""
             INSERT INTO ai_responses 
-            (id_response, lead_summary, identified_problem, customer_selected_service, recommended_service, reason, service_fit, qualification_score, qualification, missing_information, follow_up_questions, suggested_next_steps, lead_id, model, prompt_version, input_tokens, output_tokens)
+            (id_response, lead_summary, identified_problem, customer_selected_service, recommended_service, reason, service_fit, qualification, missing_information, follow_up_questions, suggested_next_steps, lead_id, model, prompt_version, input_tokens, output_tokens)
             VALUES
-            (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+            (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
         """,
         (
             ai_response.get("id_response"),
@@ -108,7 +108,6 @@ def insert_ai_response(ai_response):
             ai_response.get("recommended_service"),
             ai_response.get("reason"),
             ai_response.get("service_fit"),
-            ai_response.get("qualification_score"),
             ai_response.get("qualification"),
             ai_response.get("missing_information"),
             ai_response.get("follow_up_questions"),
