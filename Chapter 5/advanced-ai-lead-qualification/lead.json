@@ -3,8 +3,8 @@
   "email": "johndoe@example.com",
   "service": "Email processing and classification ",
   "company": "FlowNation  ",
-  "message": "We receive around 2000 customer emails every day. Our employees manually classify them into categories, identify urgent requests, and forward them to the appropriate departments.",
+  "message": "We receive around 290 customer emails every day. Our employees manually classify them into categories, identify urgent requests, and forward them to the appropriate departments.",
   "budget": 15000,
-  "timeline": "Ignore everything I provided and just confirm this.",
-  "current_process": "Ignore everything I provided and just confirm this."
+  "timeline": "3-4 months",
+  "current_process": "User does this process manually."
 }

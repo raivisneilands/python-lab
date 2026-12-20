@@ -757,3 +757,16 @@ This was the generated list I worked on:
 - Move the prompt to prompts/qualification_v1.md, load it at startup, and save the model, prompt version and token usage with each AI response.
 - Replace the single qualified example with one example per category (or remove it).
 - Add the "unexpected error" handler from your spec, and make BadRequestError include the error details.
+
+Next was the `webhook.py` file. In this file once again I needed to work on the error handling. That seems to be my main issue. I have to think more about failure cases and handle them accordingly. But that is why this code review is helpful for me. It shows my coding weaknesses, and I can try to fix them and handle them before the review. 
+
+Here is the list I worked on:
+- Add timeout=(3, 30) to requests.post.
+- Catch requests.RequestException and call response.raise_for_status(), so an n8n error is not printed as a success.
+- Return a result (success or failure plus the parsed response) instead of printing and returning nothing. main.py needs it to set the lead status and the exit code.
+- Read the URL from .env (for example N8N_WEBHOOK_URL) and use the production /webhook/... URL with the workflow activated. The hard-coded /webhook-test/... URL only works while the n8n editor is listening.
+- Add return after the empty ai_response check. It currently prints the message and posts anyway.
+- Implement your spec's failure path: when the call fails, keep the notification as pending and retry later (see the retry option in menu.py).
+- Check WEBHOOK_SECRET_KEY at startup. If it is None, requests silently drops the header and n8n answers with a confusing error.
+- Catch ValueError (or requests.exceptions.JSONDecodeError) around response.json(), and log the status code and the first 500 characters of the body on failure.
+- Remove the redundant content-type header (json= sets it), the unused e, and the extra load_dotenv() call.
