@@ -770,3 +770,26 @@ Here is the list I worked on:
 - Check WEBHOOK_SECRET_KEY at startup. If it is None, requests silently drops the header and n8n answers with a confusing error.
 - Catch ValueError (or requests.exceptions.JSONDecodeError) around response.json(), and log the status code and the first 500 characters of the body on failure.
 - Remove the redundant content-type header (json= sets it), the unused e, and the extra load_dotenv() call.
+
+Again I forgot to show the list for the previous commit, which was for the `helpers.py` file. Here is the list:
+- Handle None from the appointment query. len(None) currently crashes after the lead and AI response are already stored.
+- Replace the two loops with one approach: build all slots for a fixed horizon (for example 28 days), put the booked slots in a set, and return [s for s in slots if s not in booked]. This removes the 21-day mismatch and the list.remove ValueError.
+- Use zoneinfo.ZoneInfo("Europe/Riga") instead of astimezone() (which fixes the offset and breaks after a daylight-saving change), and compare real datetimes, not strings. Do this together with the timestamptz migration, and send slots to n8n with .isoformat().
+- Put the schedule in one structure, for example {1: [time(10), time(14)], 3: [time(9), time(13), time(16)]}, instead of repeating the times in two places.
+- Only treat upcoming appointments as booked.
+- Call this function only for qualified or confirmed leads (see main.py).
+- Fix the planned_appointmets typo, rename tomorrow to day, and read appointment fields by name instead of app[2].
+
+And the current review was for the `main.py` file. The list I worked on:
+- Wrap the work in try/finally and close the connection with disconnect, also on early returns and Ctrl+C.
+- Set the lead status after every step (received, analyzed, analysis failed, notified, and so on), so a half-processed lead is visible and can be retried.
+- Check the webhook result. Print "email sent" (booking finishes later, when the customer replies), mark the notification as pending when it failed, and do not report success.
+- In the review path, save the human decision first, then call the webhook, and check the return value of insert_lead_review.
+- Check for a duplicate before inserting, using the content-based id or hash from the schema step.
+- Split main() into process_lead(...) (no input() or print()), run_review(...) (all prompting) and a small main().
+- Parse the file path with argparse before showing the menu. Open the file with encoding="utf-8", and handle JSON that is not an object.
+- Use logging instead of print, call sys.exit(1) on failures so scripts and n8n can see them, and add the top-level "unexpected error" handler from your spec.
+- Replace the three separate if checks on qualification with if / elif / else. Stop overwriting ai_response['qualification'] after a human confirms; pass the decision source to the webhook instead.
+- Show the AI's reasoning, missing information and score to the reviewer, not only the lead fields. Reject an empty reviewer name.
+- Fetch the available dates only for qualified or confirmed leads.
+- Unpack with connection, cursor = db_conn, loop with .items(), remove the unused name variable and the f-string without placeholders, drop the redundant comments if comments else "", and use one id format (with or without prefix) for leads, responses and reviews.
