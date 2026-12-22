@@ -26,7 +26,10 @@ def send_to_n8n(lead, ai_response, available_dates):
     payload = {
         'lead': lead,
         'ai_response': ai_response,
-        'available_dates': available_dates
+        "available_dates": [
+            slot.isoformat()
+            for slot in available_dates
+        ]
     }
 
     try:

@@ -68,9 +68,8 @@ def main():
                     print('Failed to store the AI response in database.')
                     return
 
-                available_dates = helpers.get_available_dates()
-
                 if (ai_response['qualification'] == 'qualified'):
+                    available_dates = helpers.get_available_dates()
                     print('Lead was qualified, sending it to n8n.')
                     webhook.send_to_n8n(lead_data, ai_response, available_dates)
 
@@ -98,6 +97,7 @@ def main():
                             case 'y':
                                 made_decision = 'confirmed'
                                 ai_response['qualification'] = 'qualified'
+                                available_dates = helpers.get_available_dates()
                                 print('Lead was confirmed. Sending it to automated workflow.')
                                 
                                 comments = input('Enter any comments for your decision, if you have any. Leave empty if no comment: ')
