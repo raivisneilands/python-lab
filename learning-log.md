@@ -806,6 +806,12 @@ Next on the list was `menu.py` file. Here is the list I worked on:
 - Rename the loop variable app in the notifications view, remove the stray comma in for index, app, in, .strip() the input, and pass the connection as well as the cursor.
 
 
-The recipient is not an email, but for example sales_team, so I did use the replace().capitalize().
+The recipient is not an email, but for example sales_team, so I did use the `replace().capitalize()`.
 I already was showing the qualification, status, and review for leads.
 I don't see the point of the additional menu option since showing all notifications already includes all types of notifications.
+
+And with this another chapter is closed. This chapter took the most amount of time. Especially the code review part, because that is exactly when I really understood my code, why it breaks and how to make sure it does not break. Of course I still will make the same mistakes most likely. But when learning things, repetition is key... the more I do it, the better I can learn. Even though this code review took long time, I will do these again, since this is the way to improve and consider these reviews in my future projects.
+
+This chapter taught me LLM engineering and how to actually use AI in my projects. It was a lot easier than I tought, but it wasn't as simple as writing to the chatbot. I had to plan, structure, and prepare so that the AI response comes back as expected, and defined structure is used. Additionally I solidified my existing knowledge (PostgreSQL, n8n, Python programming). These are the skills that will be used in my career whether as a self-employed professional, or in a professional work environment.
+
+And now we move on to the next chapter - AI Automation Architecture. In this chapter I will extend my LLM engineering skills.

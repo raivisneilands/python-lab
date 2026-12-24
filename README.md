@@ -16,8 +16,8 @@ The roadmap is structured to progress from Python fundamentals and software deve
 | 2 | APIs, Webhooks & Internet Systems | Completed |
 | 3 | SQL & PostgreSQL | Completed |
 | 4 | n8n & Workflow Automation | Completed |
-| 5 | LLM Engineering | In Progress |
-| 6 | AI Automation Architecture | Planned |
+| 5 | LLM Engineering | Completed |
+| 6 | AI Automation Architecture | In progress |
 | 7 | Backend Development with FastAPI | Planned |
 | 8 | Linux, Docker & Deployment | Planned |
 
