@@ -1,34 +1,52 @@
 import requests
 import dotenv
 import os
-from json import decoder
+import logging
 
-dotenv.load_dotenv()
-
-webhook_url = "http://localhost:5678/webhook-test/c5afdfd7-dd94-4fe0-b988-898b231d690b"
+webhook_url = os.getenv('N8N_WEBHOOK_URL')
 webhook_secret_key = os.getenv('WEBHOOK_SECRET_KEY')
 
 def send_to_n8n(lead, ai_response, available_dates):
     if (not ai_response):
-        print('AI response was not provided for sending it to n8n workflow.')
+        logging.error('AI response was not provided for sending it to n8n workflow.')
+        return False
+
+    if (not webhook_url):
+        logging.error("The URL for webhook does not exist.")
+        return False
+
+    if (not webhook_secret_key):
+        logging.error("The key for webhook does not exist.")
+        return False
 
     headers = {
-        'security-auth': webhook_secret_key,
-        'content-type': 'application/json'
+        'security-auth': webhook_secret_key
     }
 
     payload = {
         'lead': lead,
         'ai_response': ai_response,
-        'available_dates': available_dates
+        "available_dates": [
+            slot.isoformat()
+            for slot in available_dates
+        ]
     }
 
-    response = requests.post(webhook_url, json=payload, headers=headers)
-
     try:
-        result = response.json()
-        print(result)
-        return
-    except decoder.JSONDecodeError as e:
-        print('Response was not a valid JSON response.')
-        return
+        response = requests.post(webhook_url, json=payload, headers=headers, timeout=(3, 30))
+        response.raise_for_status()        
+        
+        logging.info(response.json())
+
+    except ValueError:
+        logging.warning('n8n response was not JSON: %s', response.text[:500])
+
+    except requests.HTTPError as e:
+        logging.error('n8n returned HTTP %s', e.response.status_code)
+        return False
+    
+    except requests.RequestException as e:
+        logging.error('Could not reach n8n: %s', type(e).__name__)
+        return False
+
+    return True

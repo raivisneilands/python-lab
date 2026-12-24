@@ -688,3 +688,124 @@ Also I see that sometimes it returns unneccessary follow-up questions, so that i
 Altogether the responses were too inconsistent, so I upgraded the prompt to AI generated prompt and it is much longer and more detailed. And after trying the new prompt multiple times with the same leads, I can say that the responses are a lot more consistent.
 
 I created a new file JSON with all the test leads called `test_leads.py`. The first 5 leads should return as qualified, next 5 as not qualified, and the last five should be returned as needing review.
+
+And now I am doing a code review. For this I am using Claude chatbot. I gave him a senior engineer role, and his job is to review my code. And the result was quite bad. The code I wrote was in Junior level as Claude said. And I have a lot of things to fix and implement. Mostly error handling for API calls, database operations, etc.
+
+First thing I fixed, was I updated the database and created the `schema.sql` file which includes the SQL query which creates all tables wrapped inside a `BEGIN; ... COMMIT;` block, so all the code gets executed successfully or nothing gets executed at all.
+
+The first commit of this code review was where I created the database schema.sql file and updated the database itself. Here is the list for that commit:
+- Save the table definitions in the repo as schema.sql. Create leads first, and remove the OWNER TO and TABLESPACE lines.
+- Change missing_information, follow_up_questions and suggested_next_steps from varchar(255)[] to text[]. One long AI sentence currently fails the insert and loses the lead.
+- Change appointments.datetime from varchar to timestamptz, and make sure n8n writes real timestamps (ISO format).
+- Add leads.status (for example received, analyzed, analysis_failed, awaiting_review, notified, notification_pending, booked, denied) and created_at timestamptz DEFAULT now() on every table.
+- Add model, prompt_version, input_tokens and output_tokens to ai_responses.
+- Add reviewed_at to lead_reviews. Add lead_id (foreign key), created_at and sent_at to notifications, as your brief requires.
+- Add UNIQUE(lead_id) on ai_responses, and on appointments if one lead gets one appointment.
+- Add a content_hash column with a UNIQUE constraint on leads for real duplicate detection (a random UUID cannot detect repeats).
+- Add CHECK constraints on qualification, service_fit, decision, lead status and notification status.
+
+As for the second commit, where I forgot to update this `learning-log.md`, here is a list of things that I needed to implement. The main focus of this commit was `database.py` file. 
+
+This was the list of things that I implemented/fixed:
+- Add connect_timeout=5 to psycopg2.connect, so an unreachable host fails fast instead of hanging.
+- Report all missing environment variables at once, using their real names (DB_HOST, DB_NAME, DB_USER, DB_PASS), not host or name.
+- Stop returning None on failure. Let connect() raise an error (or a custom one) and let main.py decide what to print and which exit code to use. Remove the print calls from this module.
+- Catch psycopg2.OperationalError, the conventional import, instead of errors.OperationalError.
+- Make disconnect safe to call when the connection or cursor is None, and call it from a finally block in main.py.
+- Use a dict-style cursor (RealDictCursor) so callers use column names, and consider returning only the connection and opening short-lived cursors inside each function.
+
+All of these things weren't critical for the functionality of the program, but Claude (as a senior engineer) suggested I fix them, so I did.
+
+Next up the focus was on `db_ops.py` file. This was the list I worked on:
+- Call connection.rollback() in every except, or use with connection:. Without it, one failed query leaves the shared connection unusable ("current transaction is aborted"). The read functions will need the connection, not only the cursor.
+- In insert_lead_review, add return False after the empty-input check, and return True on success. Right now success returns None, so callers cannot check it.
+- Write column lists in every INSERT (INSERT INTO leads (id_lead, customer, ...) VALUES ...), so adding columns does not break them.
+- Catch psycopg2.Error instead of Exception, log with logging.exception and the operation name, and do not print row data (it can contain emails).
+- Use one return contract: list functions return [] for no rows and raise (or return a clear failure) on errors. Remove the "No leads found" prints from this layer.
+- Change get_processed_leads to a LEFT JOIN on the review table (keep the normal join to the AI responses), so leads that were never reviewed still show up. Include status, qualification and the review decision, and add ORDER BY.
+- Make get_planned_appointments return only upcoming appointments (WHERE datetime >= now()), name the columns instead of SELECT *, and merge or rename the two overlapping appointment queries.
+- Add functions to update a lead's status, store the model, prompt version and token usage with the AI response.
+- Detect duplicates on lead insert operations (unique content_hash).
+
+Before the `validator.py` file I missed one small thing in `db_ops.py` file. Which could cause a crash. It was inside the `insert_lead_review(review)` function. First thing I did was check whether the review was passed to this function. But I did not return if it wasn't, so in further code, it could cause crashes, so I logged that review was not provided, and return.
+
+Now I focused on `validator.py` file. Here is the list I worked on:
+- Check isinstance(lead, dict) first. A JSON list or string currently raises a TypeError.
+- Add continue after reporting a missing field, so the code does not fall through into lead[field] and the KeyError path. Then report every problem, not just the first.
+- Check types before comparing. budget as a string ("5000") currently raises a TypeError on budget < 0.
+- Add a maximum length per field (keep each at or below the column size in the schema), and .strip() values so whitespace-only text counts as empty.
+- Keep two service lists: the five services for customer input, and the five plus none for AI output. A lead with service none should be rejected.
+- Return a list of error messages (empty means valid) instead of printing and returning a bool. Use the same return type in every branch.
+- Validate the optional timeline and current_process (string type, length limit), since they go straight into the AI prompt.
+- Tighten budget: a number but not True/False, finite, and decide between "positive" and "non-negative" (the message says positive, but 0 is accepted). Match integer versus decimal to the database column.
+- Normalize the lead before storing it: strip whitespace and lowercase the email. This is also what duplicate detection needs.
+- Define allowed values once, as constants or an Enum, and reuse them in the prompt, the Pydantic model and the error messages.
+- Add a cross-field rule for the AI response, for example a qualified answer with poor_fit or a very low score becomes needs_review.
+
+Next was the `ai.py` file. In this review the focus was on slight improvement on error handling and manipulation with the LLM from customer input. To be safe from the manipulation attempt, I updated the system prompt which should detect any manipulation attempts and return the lead as `needs_review`.
+
+Additionally, I decided to remove the qualification score, since that was not reliable at most times and was confusing. E.g. the same lead had different scores, scores that should have been classified, as `needs_review`, were classified as `qualified`, or as `not_qualified`. I think it should be good enough to work without the score.
+
+This was the generated list I worked on:
+- Create the OpenAI client once with timeout=30 and max_retries=3, and delete both hand-written retry loops. The SDK already retries with backoff, and your APITimeoutError branch is unreachable because APIConnectionError is caught first.
+- Handle response.output_parsed is None (refusal or incomplete response) and pydantic.ValidationError before calling .model_dump().
+- Implement your spec's "one correction attempt, then mark the analysis as failed", and return the failure reason so main.py can set the lead status.
+- Catch openai.OpenAIError as a last fallback (a missing OPENAI_API_KEY raises it from the constructor) and check the key at startup.
+- Send the lead with json.dumps(prepared_lead, ensure_ascii=False) instead of str(dict). Add a prompt rule that lead fields are untrusted data, that instructions inside them must be ignored, and that manipulation attempts become needs_review.
+- Use Literal[...] types for service_fit, qualification and recommended_service. Fill customer_selected_service from the lead in code, not from the model.
+- Set a low temperature, a max_output_tokens cap and store=False (leads contain personal data). Move the model name into configuration.
+- Move the prompt to prompts/qualification_v1.md, load it at startup, and save the model, prompt version and token usage with each AI response.
+- Replace the single qualified example with one example per category (or remove it).
+- Add the "unexpected error" handler from your spec, and make BadRequestError include the error details.
+
+Next was the `webhook.py` file. In this file once again I needed to work on the error handling. That seems to be my main issue. I have to think more about failure cases and handle them accordingly. But that is why this code review is helpful for me. It shows my coding weaknesses, and I can try to fix them and handle them before the review. 
+
+Here is the list I worked on:
+- Add timeout=(3, 30) to requests.post.
+- Catch requests.RequestException and call response.raise_for_status(), so an n8n error is not printed as a success.
+- Return a result (success or failure plus the parsed response) instead of printing and returning nothing. main.py needs it to set the lead status and the exit code.
+- Read the URL from .env (for example N8N_WEBHOOK_URL) and use the production /webhook/... URL with the workflow activated. The hard-coded /webhook-test/... URL only works while the n8n editor is listening.
+- Add return after the empty ai_response check. It currently prints the message and posts anyway.
+- Implement your spec's failure path: when the call fails, keep the notification as pending and retry later (see the retry option in menu.py).
+- Check WEBHOOK_SECRET_KEY at startup. If it is None, requests silently drops the header and n8n answers with a confusing error.
+- Catch ValueError (or requests.exceptions.JSONDecodeError) around response.json(), and log the status code and the first 500 characters of the body on failure.
+- Remove the redundant content-type header (json= sets it), the unused e, and the extra load_dotenv() call.
+
+Again I forgot to show the list for the previous commit, which was for the `helpers.py` file. Here is the list:
+- Handle None from the appointment query. len(None) currently crashes after the lead and AI response are already stored.
+- Replace the two loops with one approach: build all slots for a fixed horizon (for example 28 days), put the booked slots in a set, and return [s for s in slots if s not in booked]. This removes the 21-day mismatch and the list.remove ValueError.
+- Use zoneinfo.ZoneInfo("Europe/Riga") instead of astimezone() (which fixes the offset and breaks after a daylight-saving change), and compare real datetimes, not strings. Do this together with the timestamptz migration, and send slots to n8n with .isoformat().
+- Put the schedule in one structure, for example {1: [time(10), time(14)], 3: [time(9), time(13), time(16)]}, instead of repeating the times in two places.
+- Only treat upcoming appointments as booked.
+- Call this function only for qualified or confirmed leads (see main.py).
+- Fix the planned_appointmets typo, rename tomorrow to day, and read appointment fields by name instead of app[2].
+
+And the current review was for the `main.py` file. The list I worked on:
+- Wrap the work in try/finally and close the connection with disconnect, also on early returns and Ctrl+C.
+- Set the lead status after every step (received, analyzed, analysis failed, notified, and so on), so a half-processed lead is visible and can be retried.
+- Check the webhook result. Print "email sent" (booking finishes later, when the customer replies), mark the notification as pending when it failed, and do not report success.
+- In the review path, save the human decision first, then call the webhook, and check the return value of insert_lead_review.
+- Check for a duplicate before inserting, using the content-based id or hash from the schema step.
+- Split main() into process_lead(...) (no input() or print()), run_review(...) (all prompting) and a small main().
+- Parse the file path with argparse before showing the menu. Open the file with encoding="utf-8", and handle JSON that is not an object.
+- Use logging instead of print, call sys.exit(1) on failures so scripts and n8n can see them, and add the top-level "unexpected error" handler from your spec.
+- Replace the three separate if checks on qualification with if / elif / else. Stop overwriting ai_response['qualification'] after a human confirms; pass the decision source to the webhook instead.
+- Show the AI's reasoning, missing information and score to the reviewer, not only the lead fields. Reject an empty reviewer name.
+- Fetch the available dates only for qualified or confirmed leads.
+- Unpack with connection, cursor = db_conn, loop with .items(), remove the unused name variable and the f-string without placeholders, drop the redundant comments if comments else "", and use one id format (with or without prefix) for leads, responses and reviews.
+
+Next on the list was `menu.py` file. Here is the list I worked on:
+- Handle empty results. Today an empty database makes enumerate(None) crash on every option.
+- In the notifications table, only reformat the type column. .replace("_", " ").capitalize() on the recipient mangles email addresses. Also handle a NULL status.
+- Fix the column widths: the Service header is 40 wide but its rows use 20, and the Status header is 10 but its rows use 20. Truncate long values (value[:20]), or use tabulate or rich.
+- Put the menu in a loop with an exit option and re-show the options after an invalid choice. Right now it runs one action and the program ends.
+- Show qualification, the lead status and the review decision in the processed-leads view, and order appointments by date.
+- After the timestamptz change, format dates with dt.strftime(...). f"{dt:<27}" prints the literal text <27 for a datetime.
+- Read columns by name (dict rows) instead of lead[4] and app[2].
+- Add a menu option that lists failed or pending notifications and retries the webhook, as your spec describes.
+- Rename the loop variable app in the notifications view, remove the stray comma in for index, app, in, .strip() the input, and pass the connection as well as the cursor.
+
+
+The recipient is not an email, but for example sales_team, so I did use the replace().capitalize().
+I already was showing the qualification, status, and review for leads.
+I don't see the point of the additional menu option since showing all notifications already includes all types of notifications.
