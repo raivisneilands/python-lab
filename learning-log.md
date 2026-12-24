@@ -793,3 +793,19 @@ And the current review was for the `main.py` file. The list I worked on:
 - Show the AI's reasoning, missing information and score to the reviewer, not only the lead fields. Reject an empty reviewer name.
 - Fetch the available dates only for qualified or confirmed leads.
 - Unpack with connection, cursor = db_conn, loop with .items(), remove the unused name variable and the f-string without placeholders, drop the redundant comments if comments else "", and use one id format (with or without prefix) for leads, responses and reviews.
+
+Next on the list was `menu.py` file. Here is the list I worked on:
+- Handle empty results. Today an empty database makes enumerate(None) crash on every option.
+- In the notifications table, only reformat the type column. .replace("_", " ").capitalize() on the recipient mangles email addresses. Also handle a NULL status.
+- Fix the column widths: the Service header is 40 wide but its rows use 20, and the Status header is 10 but its rows use 20. Truncate long values (value[:20]), or use tabulate or rich.
+- Put the menu in a loop with an exit option and re-show the options after an invalid choice. Right now it runs one action and the program ends.
+- Show qualification, the lead status and the review decision in the processed-leads view, and order appointments by date.
+- After the timestamptz change, format dates with dt.strftime(...). f"{dt:<27}" prints the literal text <27 for a datetime.
+- Read columns by name (dict rows) instead of lead[4] and app[2].
+- Add a menu option that lists failed or pending notifications and retries the webhook, as your spec describes.
+- Rename the loop variable app in the notifications view, remove the stray comma in for index, app, in, .strip() the input, and pass the connection as well as the cursor.
+
+
+The recipient is not an email, but for example sales_team, so I did use the replace().capitalize().
+I already was showing the qualification, status, and review for leads.
+I don't see the point of the additional menu option since showing all notifications already includes all types of notifications.
